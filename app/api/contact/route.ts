@@ -1,4 +1,4 @@
-import { contactLink, shop } from "../../site-data";
+import { contactLink, shop, shopPhoneText } from "../../site-data";
 import { smsConsentText } from "../../sms";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
   // The honeypot must be present exactly once and left empty.
   const reference = formData.getAll("contactReference");
   if (reference.length !== 1 || reference[0] !== "") {
-    return fail(`We couldn't submit the form. Refresh the page and try again, or call us at ${shop.phone}.`);
+    return fail(`We couldn't submit the form. Refresh the page and try again, or call us:\n\n${shopPhoneText}`);
   }
 
   const readField = (key: string) => {
@@ -104,7 +104,7 @@ export async function POST(request: Request) {
   const apiKey = process.env.ZUDSA_API_KEY?.trim();
   const apiUrl = process.env.ZUDSA_API_URL?.trim() || "https://zudsa.com/api/v1/messages/send";
   const url = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
-  const deliveryError = `We couldn't send your submission. Please try again or call us at ${shop.phone}.`;
+  const deliveryError = `We couldn't send your submission. Please try again or call us:\n\n${shopPhoneText}`;
   if ((!sendSms && !sendEmail) || !apiKey || !url || url.protocol !== "https:" || url.username || url.password ||
     (sendSms && !/^\+[1-9]\d{7,14}$/.test(receiverPhone)) ||
     (sendEmail && (receiverEmail.length > 254 || !emailPattern.test(receiverEmail)))) {
@@ -142,7 +142,7 @@ export async function POST(request: Request) {
     notificationsInWindow = 0;
   }
   if (notificationsInWindow + messages.length > 20) {
-    return fail(`We're receiving too many submissions right now. Please wait a minute or call us at ${shop.phone}.`, 429);
+    return fail(`We're receiving too many submissions right now. Please wait a minute or call us:\n\n${shopPhoneText}`, 429);
   }
   notificationsInWindow += messages.length;
 

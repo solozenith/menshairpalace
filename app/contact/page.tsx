@@ -4,7 +4,7 @@ import { Icon } from "../icons";
 import { pageMetadata } from "../seo";
 import { ShopMap } from "../shop-map";
 import { contactLink, locationLink, shop } from "../site-data";
-import { AppointmentLink } from "../site-links";
+import { AppointmentLink, ShopPhoneLinks } from "../site-links";
 import { ContactForm } from "./contact-form";
 
 export const metadata = pageMetadata({
@@ -28,12 +28,15 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <ContactForm key={typeof submission === "string" ? submission : undefined} submission={submission} />
           <aside className="card contact-details" aria-labelledby="contact-details-heading">
             <h2 id="contact-details-heading">Call or visit the shop</h2>
-            <a className="contact-phone" href={shop.phoneLink}><Icon name="phone" size={20} /> {shop.phone}</a>
+            <ShopPhoneLinks />
             <address>{shop.street}<br />{shop.city}</address>
             <Link className="text-link" href={locationLink.href}>Location &amp; hours</Link>
             <ShopMap />
             <p>To book an appointment, use our online scheduler or call the shop. The contact form does not reserve an appointment.</p>
             <AppointmentLink />
+            <a className="button button--large button--outline" href={shop.phones.bookings.href}>
+              Call for booking <Icon name="phone" />
+            </a>
           </aside>
         </div>
       </div>

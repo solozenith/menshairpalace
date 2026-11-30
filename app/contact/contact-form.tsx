@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { legalLinks, shop } from "../site-data";
+import { legalLinks, shopPhoneText } from "../site-data";
 import { smsConsentText } from "../sms";
 
 type ContactState =
@@ -10,7 +10,7 @@ type ContactState =
   | { status: "success" }
   | { status: "error"; message: string };
 
-const submissionError = `We couldn't submit the form. Please check your details and try again, or call us at ${shop.phone}.`;
+const submissionError = `We couldn't submit the form. Please check your details and try again, or call us:\n\n${shopPhoneText}`;
 
 export function ContactForm({ submission }: { submission?: string | string[] }) {
   const [state, setState] = useState<ContactState>(() => {

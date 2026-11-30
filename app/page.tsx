@@ -5,7 +5,7 @@ import { JsonLd } from "./json-ld";
 import { LocationSection } from "./location-section";
 import { homeSchema, pageMetadata } from "./seo";
 import { ServicesSection } from "./services-section";
-import { shop } from "./site-data";
+import { shopPhoneNumbers } from "./site-data";
 import { AppointmentLink } from "./site-links";
 
 export const metadata = pageMetadata({
@@ -41,9 +41,11 @@ function AppointmentCallout() {
         <p>Book your appointment today and experience the Men&apos;s Hair Palace difference.</p>
         <div className="button-row">
           <AppointmentLink light />
-          <a className="button button--large button--outline-on-dark callout-phone" href={shop.phoneLink}>
-            <Icon name="phone" /> Call Us
-          </a>
+          {shopPhoneNumbers.map(({ purpose, number, href }) => (
+            <a className="button button--large button--outline-on-dark callout-phone" href={href} key={purpose}>
+              <span>For {purpose}:<span className="callout-phone-number"><Icon name="phone" size={16} /> {number}</span></span>
+            </a>
+          ))}
         </div>
       </div>
     </section>

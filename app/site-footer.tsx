@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { legalLinks, shop, siteLinks } from "./site-data";
-import { SocialLinks } from "./site-links";
+import { ShopPhoneLinks, SocialLinks } from "./site-links";
 
 export function SiteFooter() {
   return (
@@ -24,7 +24,7 @@ export function SiteFooter() {
             <address className="footer-list">
               <span>{shop.street}</span>
               <span>{shop.city}</span>
-              <a href={shop.phoneLink}>{shop.phone}</a>
+              <ShopPhoneLinks />
             </address>
             <SocialLinks />
           </div>

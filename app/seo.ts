@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { shop, shopHours } from "./site-data";
+import { shop, shopHours, shopPhoneNumbers } from "./site-data";
 
 export const siteUrl = new URL(process.env.SITE_URL || "https://menshairpalace.com");
 
@@ -67,7 +67,12 @@ export const homeSchema = {
       "@id": businessId,
       name: shop.name,
       url: absoluteUrl("/"),
-      telephone: shop.phoneLink.slice(4),
+      telephone: shop.phones.frontDesk.href.slice(4),
+      contactPoint: shopPhoneNumbers.map(({ purpose, href }) => ({
+        "@type": "ContactPoint",
+        contactType: purpose,
+        telephone: href.slice(4),
+      })),
       logo: absoluteUrl("/images/logo.png"),
       image: [absoluteUrl(storefront.src), absoluteUrl("/images/waiting-area.webp")],
       address: {

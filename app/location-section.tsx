@@ -3,7 +3,7 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { Icon } from "./icons";
 import { ShopMap } from "./shop-map";
 import { locationLink, shop, shopHours } from "./site-data";
-import { SocialLinks } from "./site-links";
+import { ShopPhoneLinks, SocialLinks } from "./site-links";
 
 export function LocationSection({ standalone = false }: { standalone?: boolean }) {
   const SectionHeading = standalone ? "h1" : "h2";
@@ -46,7 +46,7 @@ export function LocationSection({ standalone = false }: { standalone?: boolean }
             </div>
             <div className="card info-card contact-card">
               <CardHeading>Contact</CardHeading>
-              <a className="contact-phone" href={shop.phoneLink}><Icon name="phone" size={20} /> {shop.phone}</a>
+              <ShopPhoneLinks />
               <SocialLinks />
             </div>
           </div>

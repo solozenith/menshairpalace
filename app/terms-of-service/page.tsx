@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "../breadcrumbs";
 import { pageMetadata } from "../seo";
 import { contactLink, privacyLink, shop, termsLink } from "../site-data";
+import { ShopPhoneLinks } from "../site-links";
 import { smsProgram } from "../sms";
 
 export const metadata = pageMetadata({
@@ -33,13 +34,14 @@ export default function TermsOfServicePage() {
               <ul>
                 <li><strong>Frequency and rates:</strong> {smsProgram.frequency} {smsProgram.rates}</li>
                 <li><strong>Opt out:</strong> Reply <strong>STOP</strong> to unsubscribe from appointment texts. You may receive a final message confirming your opt-out.</li>
-                <li><strong>Help:</strong> Reply <strong>HELP</strong> to a program text or call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a> for support.</li>
+                <li><strong>Help:</strong> Reply <strong>HELP</strong> to a program text or call the front desk listed under <a className="text-link" href="#privacy-and-support">Privacy and support</a>.</li>
                 <li><strong>Delivery:</strong> Carriers are not liable for delayed or undelivered messages.</li>
               </ul>
             </section>
             <section>
-              <h2>Privacy and support</h2>
-              <p>Our <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link> explains how we handle contact information and SMS consent. For questions about these terms or your appointment, call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a>.</p>
+              <h2 id="privacy-and-support">Privacy and support</h2>
+              <p>Our <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link> explains how we handle contact information and SMS consent. For questions about these terms, call the front desk. For appointments, call bookings.</p>
+              <ShopPhoneLinks />
             </section>
           </div>
         </article>

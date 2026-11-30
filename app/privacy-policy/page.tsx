@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "../breadcrumbs";
 import { pageMetadata } from "../seo";
 import { privacyLink, shop, termsLink } from "../site-data";
+import { ShopPhoneLinks } from "../site-links";
 import { smsProgram } from "../sms";
 
 export const metadata = pageMetadata({
@@ -46,7 +47,8 @@ export default function PrivacyPolicyPage() {
             </section>
             <section>
               <h2>Contact us</h2>
-              <p>For privacy questions, call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a> or write to {shop.name}, {shop.street}, {shop.city}.</p>
+              <p>For privacy questions, call the front desk or write to {shop.name}, {shop.street}, {shop.city}.</p>
+              <ShopPhoneLinks />
             </section>
           </div>
         </article>

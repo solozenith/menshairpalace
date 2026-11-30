@@ -8,7 +8,7 @@ import { JsonLd } from "../../json-ld";
 import { absoluteUrl, businessId, pageMetadata } from "../../seo";
 import { ShopMap } from "../../shop-map";
 import { getService, locationLink, services, shop } from "../../site-data";
-import { AppointmentLink } from "../../site-links";
+import { AppointmentLink, ShopPhoneLinks } from "../../site-links";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -84,7 +84,7 @@ export default async function ServicePage({ params }: Props) {
           <aside className="card detail-aside" aria-labelledby="detail-visit-heading">
             <h2 id="detail-visit-heading">Visit the Shop</h2>
             <address>{shop.street}<br />{shop.city}</address>
-            <a className="text-link" href={shop.phoneLink}>{shop.phone}</a>
+            <ShopPhoneLinks />
             <Link className="text-link" href={locationLink.href}>Map, directions, and hours</Link>
             <ShopMap />
           </aside>
