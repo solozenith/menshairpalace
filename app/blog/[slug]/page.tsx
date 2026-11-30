@@ -6,6 +6,7 @@ import { Breadcrumbs } from "../../breadcrumbs";
 import { JsonLd } from "../../json-ld";
 import { absoluteUrl, businessId, pageMetadata } from "../../seo";
 import { services, shop } from "../../site-data";
+import { AppointmentLink } from "../../site-links";
 import { bookingMenu, guideTopics } from "../guide";
 import { formatPostDate, posts } from "../posts";
 
@@ -92,6 +93,9 @@ export default async function BlogPostPage({ params }: Props) {
           </ul>
         </aside>
         <Link className="text-link article-back" href={`/blog#${post.topic}`}>More guides: {topic.label}</Link>
+        <div className="blog-booking">
+          <AppointmentLink label="Book Now" />
+        </div>
       </div>
     </div>
   );

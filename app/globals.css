@@ -386,6 +386,7 @@ img, svg { display: block; }
 .article-lead { font-size: 20px; }
 .article-related { margin-top: 40px; padding: 24px; }
 .article-back { display: inline-block; margin-top: 24px; }
+.blog-booking { margin-top: 24px; }
 
 @media (min-width: 640px) {
   .hero h1 { font-size: 72px; }

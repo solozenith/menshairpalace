@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "../breadcrumbs";
 import { pageMetadata } from "../seo";
 import { shop } from "../site-data";
+import { AppointmentLink } from "../site-links";
 import { bookingMenu, guideTopics } from "./guide";
 import { posts } from "./posts";
 
@@ -42,6 +43,9 @@ export default function BlogPage() {
           </section>
         ))}
         <a className="text-link article-back" href={bookingMenu}>See the full Camp Hill booking menu</a>
+        <div className="blog-booking">
+          <AppointmentLink label="Book Now" />
+        </div>
       </div>
     </div>
   );
