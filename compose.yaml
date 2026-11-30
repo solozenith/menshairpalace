@@ -1,0 +1,20 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        SITE_URL: ${SITE_URL:-}
+    ports:
+      - "${APP_PORT:?Set APP_PORT to the host port in .env or the shell}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      SITE_URL: ${SITE_URL:-}
+      FORM_SUBMISSIONS_DIR: /var/lib/mhp/submissions
+    volumes:
+      - submissions:/var/lib/mhp/submissions
+    restart: unless-stopped
+
+volumes:
+  submissions:

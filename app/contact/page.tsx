@@ -13,7 +13,8 @@ export const metadata = pageMetadata({
   path: contactLink.href,
 });
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ submission?: string | string[] }> }) {
+  const { submission } = await searchParams;
   return (
     <div className="interior">
       <div className="container">
@@ -24,7 +25,7 @@ export default function ContactPage() {
           <p className="page-deck">Send {shop.name} a question or sign up for optional appointment text alerts.</p>
         </header>
         <div className="contact-layout">
-          <ContactForm />
+          <ContactForm key={typeof submission === "string" ? submission : undefined} submission={submission} />
           <aside className="card contact-details" aria-labelledby="contact-details-heading">
             <h2 id="contact-details-heading">Call or visit the shop</h2>
             <a className="contact-phone" href={shop.phoneLink}><Icon name="phone" size={20} /> {shop.phone}</a>

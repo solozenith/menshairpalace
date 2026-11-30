@@ -1,24 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { contactLink, legalLinks } from "../site-data";
+import { useState, type FormEvent } from "react";
+import { legalLinks, shop } from "../site-data";
 import { smsConsentText } from "../sms";
-import { submitContact } from "./actions";
 
-export function ContactForm() {
-  const [state, formAction, pending] = useActionState(submitContact, { status: "idle" }, contactLink.href);
+type ContactState =
+  | { status: "idle" }
+  | { status: "success"; notice?: string }
+  | { status: "error"; message: string };
+
+const submissionError = `We couldn't submit the form. Please check your details and try again, or call us at ${shop.phone}.`;
+
+export function ContactForm({ submission }: { submission?: string | string[] }) {
+  const [state, setState] = useState<ContactState>(() => {
+    if (submission === "saved") return { status: "success" };
+    if (submission === "unconfirmed") {
+      return { status: "success", notice: "Your submission is saved, but we couldn't verify your confirmation was sent." };
+    }
+    if (submission === "error") return { status: "error", message: submissionError };
+    return { status: "idle" };
+  });
+  const [pending, setPending] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [smsOptIn, setSmsOptIn] = useState(false);
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+
+    const form = event.currentTarget;
+    const body = new FormData(form);
+    setPending(true);
+    setState({ status: "idle" });
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body,
+      });
+      const result: ContactState = await response.json();
+      if (response.ok ? result.status !== "success" : result.status !== "error") {
+        throw new Error("Unexpected contact response");
+      }
+      setState(result);
+    } catch {
+      setState({ status: "error", message: submissionError });
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
-    <form className="card contact-form" action={formAction} aria-labelledby="contact-form-heading">
+    <form className="card contact-form" action="/api/contact" method="post" onSubmit={handleSubmit} aria-labelledby="contact-form-heading">
       <h2 id="contact-form-heading">Send us a message</h2>
       {state.status !== "success" && (
         <fieldset className="contact-fields" disabled={pending}>
+          <div hidden>
+            <label htmlFor="contact-reference">Leave this field empty</label>
+            <input id="contact-reference" name="contactReference" type="text" autoComplete="new-password" />
+          </div>
           <div className="contact-field-row">
             <div className="contact-field">
               <label htmlFor="contact-name">Full name</label>

@@ -1,22 +1,75 @@
-"use server";
-
 import { randomUUID } from "node:crypto";
 import { realpath, writeFile } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
-import { absoluteUrl } from "../seo";
-import { contactLink, shop } from "../site-data";
-import { smsConsentText, smsProgram } from "../sms";
+import { absoluteUrl } from "../../seo";
+import { contactLink, shop } from "../../site-data";
+import { smsConsentText, smsProgram } from "../../sms";
 
 const recentConfirmations = new Map<string, number>();
 let confirmationWindowStart = 0;
 let confirmationsInWindow = 0;
 
-type ContactState =
-  | { status: "idle" }
+type ContactResult =
   | { status: "success"; notice?: string }
   | { status: "error"; message: string };
 
-export async function submitContact(_previous: ContactState, formData: FormData): Promise<ContactState> {
+export async function POST(request: Request) {
+  const respond = (result: ContactResult, status = 200) => {
+    const headers = { "Cache-Control": "no-store", Vary: "Accept" };
+    if (request.headers.get("accept")?.includes("text/html")) {
+      const submission = result.status === "error" ? "error" : result.notice ? "unconfirmed" : "saved";
+      return new Response(null, {
+        status: 303,
+        headers: { ...headers, Location: `${contactLink.href}?submission=${submission}` },
+      });
+    }
+    return Response.json(result, { status, headers });
+  };
+  const fail = (message: string, status = 400) => respond({ status: "error", message }, status);
+
+  // Preserve the cross-origin submission check when the app is behind a proxy.
+  const origin = request.headers.get("origin");
+  const host = (request.headers.get("x-forwarded-host")?.split(",")[0].trim() ||
+    request.headers.get("host"))?.toLowerCase();
+  if (request.headers.get("sec-fetch-site") === "cross-site" ||
+    (origin !== null && (!host || !URL.canParse(origin) || new URL(origin).host !== host))) {
+    return fail("Submit the form from the contact page.", 403);
+  }
+
+  const contentType = request.headers.get("content-type") ?? "";
+  const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "multipart/form-data" && mediaType !== "application/x-www-form-urlencoded") {
+    return fail("Submit the contact form as form data.", 415);
+  }
+  if (!request.body) return fail("The form submission was empty.");
+
+  // Cap the streamed body before parsing, even when Content-Length is absent.
+  let bytes = 0;
+  let oversized = false;
+  const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      bytes += chunk.byteLength;
+      if (bytes > 64 * 1024) {
+        oversized = true;
+        controller.error(new Error("Contact form body is too large"));
+      } else {
+        controller.enqueue(chunk);
+      }
+    },
+  }));
+  let formData: FormData;
+  try {
+    formData = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
+  } catch {
+    return oversized ? fail("The form submission is too large.", 413) : fail("We couldn't read the form submission.");
+  }
+
+  // The honeypot must be present exactly once and left empty.
+  const reference = formData.getAll("contactReference");
+  if (reference.length !== 1 || reference[0] !== "") {
+    return fail(`We couldn't submit the form. Refresh the page and try again, or call us at ${shop.phone}.`);
+  }
+
   const readField = (key: string) => {
     const value = formData.get(key);
     return typeof value === "string" ? value.trim() : "";
@@ -30,16 +83,16 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   const optedIn = consent.length === 1 && consent[0] === "yes";
 
   if (!name || name.length > 100) {
-    return { status: "error", message: "Enter your full name (up to 100 characters)." };
+    return fail("Enter your full name (up to 100 characters).");
   }
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: "error", message: "Enter a valid email address." };
+    return fail("Enter a valid email address.");
   }
   if (message.length > 2000) {
-    return { status: "error", message: "Keep your message to 2,000 characters or fewer." };
+    return fail("Keep your message to 2,000 characters or fewer.");
   }
   if (optedIn && !phone) {
-    return { status: "error", message: "Enter your mobile number to sign up for SMS alerts, or leave the box unchecked." };
+    return fail("Enter your mobile number to sign up for SMS alerts, or leave the box unchecked.");
   }
 
   const digits = phone.replace(/\D/g, "");
@@ -47,13 +100,9 @@ export async function submitContact(_previous: ContactState, formData: FormData)
   const nationalNumber = hasCountryCode ? digits.slice(1) : digits;
   if (phone && (phone.length > 32 || !/^\+?[\d ().-]+$/.test(phone) ||
     !/^[2-9]\d{2}[2-9]\d{6}$/.test(nationalNumber) || (phone.startsWith("+") && !hasCountryCode))) {
-    return { status: "error", message: "Enter a 10-digit U.S. phone number, with or without the +1 country code." };
+    return fail("Enter a 10-digit U.S. phone number, with or without the +1 country code.");
   }
 
-  const unavailable = {
-    status: "error" as const,
-    message: `We couldn't save your submission. Please try again or call us at ${shop.phone}.`,
-  };
   const normalizedPhone = phone ? `+1${nationalNumber}` : null;
   const directory = process.env.FORM_SUBMISSIONS_DIR?.trim();
 
@@ -77,7 +126,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
     }) + "\n", { flag: "wx", mode: 0o600, flush: true });
   } catch {
     console.error("Contact submission storage is unavailable. No confirmations were sent.");
-    return unavailable;
+    return fail(`We couldn't save your submission. Please try again or call us at ${shop.phone}.`, 503);
   }
 
   const firstName = name.match(/^[\p{L}\p{M}'\u2019-]{1,40}(?=\s|$)/u)?.[0] ?? "there";
@@ -139,7 +188,7 @@ export async function submitContact(_previous: ContactState, formData: FormData)
     return payload.channel === "sms" ? "text" : "email";
   }))).filter((channel) => channel !== null);
 
-  return failed.length > 0
+  return respond(failed.length > 0
     ? { status: "success", notice: `Your submission is saved, but we couldn't verify your confirmation by ${failed.join(" or ")} was sent.` }
-    : { status: "success" };
+    : { status: "success" });
 }
