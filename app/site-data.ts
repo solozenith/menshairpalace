@@ -170,11 +170,11 @@ export function getService(slug: string) {
 const weekdayHours = { opens: "10:00", closes: "19:00", label: "10:00 AM - 7:00 PM" };
 
 export const shopHours = [
-  ["Monday", null],
+  ["Monday", weekdayHours],
   ["Tuesday", weekdayHours],
   ["Wednesday", weekdayHours],
   ["Thursday", weekdayHours],
   ["Friday", weekdayHours],
   ["Saturday", { opens: "09:00", closes: "17:00", label: "9:00 AM - 5:00 PM" }],
-  ["Sunday", null],
+  ["Sunday", { opens: "09:00", closes: "16:00", label: "9:00 AM - 4:00 PM" }],
 ] as const;
