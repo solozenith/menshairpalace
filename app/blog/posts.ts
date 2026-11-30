@@ -1,12 +1,18 @@
 import type { ServiceSlug } from "../site-data";
+import { beardGuides } from "./beard-guides";
+import { colorTreatmentGuides } from "./color-treatment-guides";
+import { cutGuides } from "./cut-guides";
+import type { GuideTopic } from "./guide";
+import { waxNailGuides } from "./wax-nail-guides";
 
 export type BlogPost = {
+  topic: GuideTopic;
   slug: string;
   title: string;
   seoTitle: string;
   description: string;
   published: string;
-  image: { src: string; alt: string };
+  image: { src: string; alt: string; width?: number; height?: number };
   intro: string;
   sections: readonly {
     heading: string;
@@ -23,8 +29,318 @@ export function formatPostDate(date: string) {
 }
 
 export const posts: readonly BlogPost[] = [
+  ...cutGuides,
+  ...beardGuides,
+  ...colorTreatmentGuides,
+  ...waxNailGuides,
+  {
+    slug: "how-to-ask-for-a-curly-haircut-men",
+    topic: "haircuts",
+    title: "How to Ask for a Men's Curly Haircut",
+    seoTitle: "How to Ask for a Men's Curly Haircut",
+    description:
+      "Tell your barber how much dry length to keep, where to reduce bulk, and how you style your curls at home before choosing a cut.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/full-experience.webp",
+      alt: "Barber styling a client's hair in the shop",
+    },
+    intro:
+      "For a curly haircut, describe where you want the hair to sit when it's dry rather than asking to take a fixed amount off. Curls can spring up as they dry, and the front, crown, and sides may sit differently. Show your barber the length and shape you want to keep before discussing how much to remove.",
+    sections: [
+      {
+        heading: "Show how your curls sit on a normal day",
+        paragraphs: [
+          "If you usually let your hair air-dry, come in with it close to how you wear it instead of brushing the curls out just for the visit. Tell your barber if a section around the crown always sticks up or if the front shrinks more than the back. A reference photo with a similar curl pattern is more useful for judging length than one with straight hair.",
+        ],
+      },
+      {
+        heading: "Separate length from bulk",
+        paragraphs: [
+          "You can keep the fringe long while reducing weight at the temples. Point to the exact area that feels wide or heavy and describe where the ends should land when dry. Try saying, \"I want the front to sit above my eyebrows when dry, but I'd like the sides to feel less bulky without losing all the curl.\"",
+          "If you're considering a fade, decide whether you want a clear break between short sides and a curly top or some curl left at the temples. Those are different shapes, even with the same length on top.",
+        ],
+      },
+      {
+        heading: "Ask for a finish you can repeat",
+        paragraphs: [
+          "Tell your barber whether you air-dry, diffuse, or style in a hurry before leaving home. Ask them to show you one step you can repeat, such as applying a small amount of product to damp hair or letting the fringe dry before moving it. Check the height and shape from the side before deciding whether to go shorter.",
+        ],
+      },
+    ],
+    relatedServices: ["haircut-styling"],
+  },
+  {
+    slug: "hair-clipper-guard-sizes-guide",
+    topic: "haircuts",
+    title: "Hair Clipper Guard Sizes: What Do the Numbers Mean?",
+    seoTitle: "Hair Clipper Guard Sizes and Haircut Lengths",
+    description:
+      "See common clipper guard lengths from a #1 to a #4 and learn why the guard, lever setting, and direction can change how short a haircut looks.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/haircut.webp",
+      alt: "Barber using clippers at the back of a client's haircut",
+    },
+    intro:
+      "On many standard clipper sets, a #1 leaves about 1/8 inch and a #4 about 1/2 inch. The guard number describes a nominal length, not a haircut. It doesn't say where the clipper work stops, how the barber blends into the top, or how much scalp will show.",
+    sections: [
+      {
+        heading: "Common clipper guard lengths",
+        paragraphs: [
+          "These are typical guide lengths, not exact measurements after a cut. Check the guard itself when comparing clippers from different brands.",
+        ],
+        bullets: [
+          "#1: about 1/8 inch (3 mm).",
+          "#2: about 1/4 inch (6 mm).",
+          "#3: about 3/8 inch (10 mm).",
+          "#4: about 1/2 inch (13 mm).",
+        ],
+      },
+      {
+        heading: "Why the same guard can look different",
+        paragraphs: [
+          "A barber can open or close the clipper lever to adjust the cut with the same guard. Going against the direction the hair grows generally lifts more hair into the clipper than working with the grain. Hair density and the contrast between your scalp and hair also affect how close the finished cut looks.",
+          "No guard doesn't automatically mean a skin fade. A bare clipper blade typically leaves some stubble, while a closer finish may use a different tool. If you want to avoid going down to skin, say so before the cut starts.",
+        ],
+      },
+      {
+        heading: "How to use a guard number at your appointment",
+        paragraphs: [
+          "If you liked a #2 last time, say where it was used. A #2 all the way up the sides leaves a different outline than a #2 just at the base of a fade. If you're not sure where to start, show a side photo, explain how much scalp you're comfortable seeing, and ask to begin with a longer guard. At the end, have your barber note the shortest guard and where the blend stopped.",
+        ],
+      },
+    ],
+    relatedServices: ["haircut-styling"],
+  },
+  {
+    slug: "how-to-maintain-beard-neckline",
+    topic: "beard-shaves",
+    title: "How to Maintain Your Beard Neckline Between Trims",
+    seoTitle: "How to Maintain a Beard Neckline Between Trims",
+    description:
+      "Keep your beard neckline tidy without cutting it too high. Learn how to follow your existing line and preserve fullness under the jaw.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/beard.webp",
+      alt: "Barber defining the edge of a client's beard",
+    },
+    intro:
+      "If you already like your beard shape, a neckline cleanup should follow the line you have, not move it higher. Look straight ahead in the mirror to find the existing edge, then remove only the obvious growth below it. Leave the denser hair under the jaw alone unless you intend to reshape the beard.",
+    sections: [
+      {
+        heading: "Find the edge before you trim",
+        paragraphs: [
+          "Comb dry beard hair into its usual position and look at it in good light. Check the line from both sides with a second mirror or a phone camera. A neckline can seem lower when you tip your head back, so bring your chin back to its normal position before deciding what needs to come off.",
+          "If the old edge has completely grown in, don't guess by following the jawbone. The right curve depends on your beard length and the shape you want. For a fuller beard, leaving more hair under the jaw usually gives the chin a stronger outline.",
+        ],
+      },
+      {
+        heading: "Work from below the line",
+        paragraphs: [
+          "Start with the stray growth farthest from the beard and work toward the existing edge in small passes. Stop as soon as the line reads clean from a normal distance. Check both profiles once more rather than trimming one side repeatedly to match the other; that's an easy way to push the whole line up.",
+        ],
+      },
+      {
+        heading: "Keep a reference after your next trim",
+        paragraphs: [
+          "Take front and side photos just after a trim you like, with your head level. Use them to check where the line sits near the corners of your jaw and how much hair stays underneath. If you're growing the beard longer or want to change the shape, ask your barber which area to leave alone until the next visit.",
+        ],
+      },
+    ],
+    relatedServices: ["beard-grooming"],
+  },
+  {
+    slug: "taper-vs-fade-haircut",
+    topic: "haircuts",
+    title: "Taper vs. Fade: What's the Difference?",
+    seoTitle: "Taper vs. Fade Haircuts: What to Ask For",
+    description:
+      "Compare a classic taper, a taper fade, and a full fade, with examples of what to ask your barber for if you want a natural or higher-contrast finish.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/haircut.webp",
+      alt: "Barber using clippers on the back of a short haircut",
+    },
+    intro:
+      "A classic taper usually takes length off at the sideburns and nape while leaving most of the sides intact. A full fade blends short hair into longer hair across a wider part of the sides and back. Shops don't always use these terms the same way, so describe where you want the shortest hair and how much of the side you want to keep.",
+    sections: [
+      {
+        heading: "When to choose a classic taper",
+        paragraphs: [
+          "Ask for a classic taper if you want a cleaner outline without losing the fullness above your ears. It works with a side part, a brushed-back style, or waves you want to keep around the temples. At the nape, the gradual blend can soften the outline as it grows, especially if you prefer not to have a hard line across the back.",
+          "Try: \"Keep the sides full enough to lay flat, and taper just the sideburns and neckline. I don't want bare skin.\"",
+        ],
+      },
+      {
+        heading: "When to choose a full fade",
+        paragraphs: [
+          "Choose a fade if you want the short-to-long transition to be a more visible part of the haircut. Fade height describes how far up the sides the blend goes. It doesn't tell your barber how short to start, so make that a separate decision. You can ask for a low fade that starts with a short guard rather than skin.",
+          "Try: \"I want the blend to wrap around the sides and back, but keep the darkest part of the sides above my ears. Leave a little stubble at the base.\"",
+        ],
+      },
+      {
+        heading: "Where a taper fade fits",
+        paragraphs: [
+          "A taper fade generally puts a closer blend in a small area around the sideburns and nape rather than wrapping it all the way around the sides. It's a middle ground if you like the contrast of a fade at the edges but want to preserve the shape of the sides. Bring side and back reference photos, and point to the areas you want to stay dark or full.",
+        ],
+      },
+    ],
+    relatedServices: ["haircut-styling"],
+  },
+  {
+    slug: "gray-blending-vs-full-coverage-men",
+    topic: "color",
+    title: "Gray Blending vs. Full Coverage for Men's Hair",
+    seoTitle: "Gray Blending vs. Full Coverage for Men",
+    description:
+      "Decide between softening gray hair and covering it more fully. Learn how regrowth, hair length, and past dye affect your color consultation.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/color.webp",
+      alt: "Color foils in a client's hair during a salon appointment",
+    },
+    intro:
+      "Gray blending softens the contrast between gray strands and your darker hair while leaving some gray visible. Full coverage aims for a more uniform result. Decide first whether you want people to notice less gray or whether you want most of it covered. That answer helps narrow down both the color approach and the upkeep.",
+    sections: [
+      {
+        heading: "Gray blending keeps some contrast",
+        paragraphs: [
+          "If you like the salt-and-pepper effect but want it to read a little darker, tell your colorist where you'd like to keep visible gray. For instance, you might want to soften the temples while keeping the lighter streak at the front. Ask what will happen as the color fades or as new growth comes in; leaving some gray visible can make the change at the roots less obvious.",
+        ],
+      },
+      {
+        heading: "Full coverage changes the upkeep",
+        paragraphs: [
+          "A more uniform result can make gray regrowth easier to see, particularly along a part or the hairline. Short cuts add another consideration: frequent trims may remove colored ends quickly, especially on the sides. Ask how the color is likely to look after your next haircut before settling on a maintenance plan.",
+        ],
+      },
+      {
+        heading: "What to bring to a color consultation",
+        paragraphs: [
+          "Bring a reference photo taken in daylight if you can. A photo of your own hair before it turned gray can help show the shade you remember, but you don't have to match it. Say where the gray stands out to you and how often you're willing to come back.",
+        ],
+        bullets: [
+          "Mention any recent box dye, salon color, or lightener, even if it has mostly grown out.",
+          "Bring up any previous reaction to hair dye before scheduling and ask about patch-test requirements.",
+          "Ask how your first color service should fit with your usual haircut schedule.",
+        ],
+      },
+    ],
+    relatedServices: ["color-highlights"],
+  },
+  {
+    slug: "first-mens-facial-what-to-expect",
+    topic: "treatments",
+    title: "What to Expect From Your First Men's Facial",
+    seoTitle: "First Men's Facial: What to Expect",
+    description:
+      "Learn what to ask before your first men's facial, how to plan around shaving, and what to tell the shop about products you use at home.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/facial.webp",
+      alt: "Grooming professional applying a facial mask with a brush",
+    },
+    intro:
+      "A first facial starts with figuring out which products and steps suit you. You don't need an elaborate skincare routine or a clean shave to start that conversation. Tell the shop if your skin feels dry or easily irritated, which products you already use, and whether you're planning a shave around the same time.",
+    sections: [
+      {
+        heading: "Ask what's included before booking",
+        paragraphs: [
+          "A facial may include cleansing, a mask, and a finishing moisturizer, but the steps depend on the service. Ask what will be applied and how long the appointment usually takes. If you have a beard, ask whether the treatment will focus on exposed areas such as the forehead and cheeks. You don't need to change your beard just for the appointment.",
+        ],
+      },
+      {
+        heading: "Plan around shaving and sensitive areas",
+        paragraphs: [
+          "If shaving leaves your neck feeling tender, ask about timing before pairing a facial and shave in one visit. Mention recent razor irritation, sunburn, or any skin treatment. If you use exfoliants or other active products at home, name them so the provider can tell you which steps are appropriate or whether to reschedule.",
+        ],
+      },
+      {
+        heading: "Keep the follow-up simple",
+        paragraphs: [
+          "Before you leave, ask what was used and whether to change anything about your usual routine that evening. If you try a new product at home later, introduce it on its own rather than replacing everything at once. That makes it easier to tell what agrees with your skin. You don't need to buy a whole routine to make use of the visit.",
+        ],
+      },
+    ],
+    relatedServices: ["facial-treatments"],
+  },
+  {
+    slug: "when-to-get-haircut-before-wedding",
+    topic: "haircuts",
+    title: "When Should You Get a Haircut Before Your Wedding?",
+    seoTitle: "When to Get a Haircut Before Your Wedding",
+    description:
+      "Plan your wedding haircut, beard trim, or shave around photos and travel, with timing tips for tight fades, scissor cuts, and new styles.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/full-experience.webp",
+      alt: "Barber styling a client's short haircut",
+    },
+    intro:
+      "For a haircut you already know, a few days before the wedding is a useful starting point. Book closer to the event if you want a tight fade at its crispest, or allow several days if you prefer a scissor cut after you've washed and styled it yourself. Count backward from the first day you'll be photographed, not just the ceremony.",
+    sections: [
+      {
+        heading: "Test any big change in advance",
+        paragraphs: [
+          "Try a new style several weeks out, ideally one normal haircut cycle before the wedding. Take a photo after the cut and another the following week. You might discover that you like the shape best after two washes, or that you prefer the top slightly longer than your original reference. Bring those photos to your final appointment so the barber knows exactly what to repeat or adjust.",
+        ],
+      },
+      {
+        heading: "Make a separate decision about facial hair",
+        paragraphs: [
+          "If you're keeping your beard, ask for the sideburns and beard to be shaped together. Mention which areas you want left full, especially if you've grown the beard out for the occasion. If you want a clean shave, time it based on when you usually see stubble and how your skin typically looks after shaving. A hot towel treatment isn't the same as a clean shave, so confirm the service you book.",
+        ],
+      },
+      {
+        heading: "Build in a buffer for photos and travel",
+        paragraphs: [
+          "A Friday rehearsal dinner or early Saturday photos can make a Thursday appointment more convenient than a wedding-morning visit. Leave enough time to practice the finish yourself. Ask your barber whether to apply product to damp or dry hair, then take a quick front and side photo in daylight to check that it looks the way you want.",
+        ],
+      },
+    ],
+    relatedServices: ["full-experience", "beard-grooming", "hot-towel-shave"],
+  },
+  {
+    slug: "hair-clay-pomade-or-cream",
+    topic: "haircuts",
+    title: "Hair Clay, Pomade, or Cream: Which Should You Use?",
+    seoTitle: "Hair Clay vs. Pomade vs. Styling Cream",
+    description:
+      "Pick a men's styling product by finish and hold. Compare hair clay, pomade, and styling cream, then learn how to apply each without overdoing it.",
+    published: "2026-12-01",
+    image: {
+      src: "/images/full-experience.webp",
+      alt: "Barber finishing a client's hairstyle",
+    },
+    intro:
+      "Start with the finish you want. Clay is a good starting point for a matte, textured crop. Pomade suits a side part or brushed-back style where you want a smoother finish. Styling cream makes sense when you want your hair to move and mainly need to guide loose strands. The label is a starting point: hold and shine vary by formula.",
+    sections: [
+      {
+        heading: "Clay for separation and a matte finish",
+        paragraphs: [
+          "Use clay when you want to see individual pieces in a crop or add grip to hair that tends to fall flat. Rub a small amount between your palms until it spreads easily, then work it through mostly dry hair. Start toward the back and use what's left on your hands at the fringe so the front doesn't clump. If it feels too stiff, try less product before switching formulas.",
+        ],
+      },
+      {
+        heading: "Pomade for a combed shape",
+        paragraphs: [
+          "Try pomade for a neat part or a slicker shape. Check the label for shine: not all pomades deliver the same finish. A water-based version is a reasonable option if ease of rinsing matters to you. Shape the part first, then smooth the sides and use a comb to distribute the product instead of adding another scoop right away.",
+        ],
+      },
+      {
+        heading: "Styling cream for softer movement",
+        paragraphs: [
+          "Cream is useful for loose styles and waves that look better with some movement. Follow the product directions and start with a small amount through the mid-lengths and ends. If your hair looks good for an hour and then collapses, the style might need a different drying technique or a little more hold rather than a larger amount of cream.",
+          "At your next cut, ask your barber to show you how much product they use and where they start applying it. That demo is more useful than the product name alone.",
+        ],
+      },
+    ],
+    relatedServices: ["haircut-styling"],
+  },
   {
     slug: "how-often-should-men-get-a-haircut",
+    topic: "haircuts",
     title: "How Often Should Men Get a Haircut?",
     seoTitle: "How Often Should Men Get a Haircut?",
     description:
@@ -75,6 +391,7 @@ export const posts: readonly BlogPost[] = [
   },
   {
     slug: "low-mid-high-fade-guide",
+    topic: "haircuts",
     title: "Low, Mid, or High Fade: How to Choose Your Fade",
     seoTitle: "Low vs Mid vs High Fade: Which Suits You?",
     description:
@@ -127,6 +444,7 @@ export const posts: readonly BlogPost[] = [
   },
   {
     slug: "how-to-ask-for-a-beard-trim",
+    topic: "beard-shaves",
     title: "How to Ask for the Beard Trim You Actually Want",
     seoTitle: "How to Ask for a Beard Trim You'll Like",
     description:
@@ -172,6 +490,7 @@ export const posts: readonly BlogPost[] = [
   },
   {
     slug: "what-to-expect-from-a-hot-towel-shave",
+    topic: "beard-shaves",
     title: "What to Expect From a Hot Towel Shave",
     seoTitle: "What to Expect From a Hot Towel Shave",
     description:

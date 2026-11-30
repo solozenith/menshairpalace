@@ -6,6 +6,7 @@ import { Breadcrumbs } from "../../breadcrumbs";
 import { JsonLd } from "../../json-ld";
 import { absoluteUrl, businessId, pageMetadata } from "../../seo";
 import { services, shop } from "../../site-data";
+import { bookingMenu, guideTopics } from "../guide";
 import { formatPostDate, posts } from "../posts";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: post.seoTitle,
     description: post.description,
     path: `/blog/${post.slug}`,
-    image: { ...post.image, width: 1024, height: 768 },
+    image: { width: 1024, height: 768, ...post.image },
     published: post.published,
   });
 }
@@ -39,6 +40,7 @@ export default async function BlogPostPage({ params }: Props) {
   const path = `/blog/${post.slug}`;
   const url = absoluteUrl(path);
   const related = services.filter((service) => post.relatedServices.includes(service.slug));
+  const topic = guideTopics[post.topic];
   const author = { "@type": "Organization", "@id": businessId, name: shop.name, url: absoluteUrl("/") };
 
   return (
@@ -61,7 +63,7 @@ export default async function BlogPostPage({ params }: Props) {
         }} />
         <article>
           <header className="article-header">
-            <p className="eyebrow">Grooming guide</p>
+            <p className="eyebrow">{topic.label}</p>
             <h1 className="page-title">{post.title}</h1>
             <p className="post-byline">By {shop.name} <span aria-hidden="true">/</span> <time dateTime={post.published}>{formatPostDate(post.published)}</time></p>
           </header>
@@ -82,11 +84,14 @@ export default async function BlogPostPage({ params }: Props) {
         </article>
         <aside className="card article-related" aria-labelledby="article-services-heading">
           <h2 id="article-services-heading">Related services in Camp Hill, PA</h2>
-          <ul>{related.map((service) => (
-            <li key={service.slug}><Link href={`/services/${service.slug}`}>{service.name}</Link></li>
-          ))}</ul>
+          <ul>
+            {related.map((service) => (
+              <li key={service.slug}><Link href={`/services/${service.slug}`}>{service.name}</Link></li>
+            ))}
+            <li><a href={bookingMenu}>See the full booking menu</a></li>
+          </ul>
         </aside>
-        <Link className="text-link article-back" href="/blog">All Grooming Guides</Link>
+        <Link className="text-link article-back" href={`/blog#${post.topic}`}>More guides: {topic.label}</Link>
       </div>
     </div>
   );
