@@ -1,0 +1,93 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Breadcrumbs } from "../../breadcrumbs";
+import { JsonLd } from "../../json-ld";
+import { absoluteUrl, businessId, pageMetadata } from "../../seo";
+import { services, shop } from "../../site-data";
+import { formatPostDate, posts } from "../posts";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return posts.map(({ slug }) => ({ slug }));
+}
+
+function getPost(slug: string) {
+  const post = posts.find((item) => item.slug === slug);
+  if (!post) notFound();
+  return post;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const post = getPost((await params).slug);
+
+  return pageMetadata({
+    title: post.seoTitle,
+    description: post.description,
+    path: `/blog/${post.slug}`,
+    image: { ...post.image, width: 1024, height: 768 },
+    published: post.published,
+  });
+}
+
+export default async function BlogPostPage({ params }: Props) {
+  const post = getPost((await params).slug);
+  const path = `/blog/${post.slug}`;
+  const url = absoluteUrl(path);
+  const related = services.filter((service) => post.relatedServices.includes(service.slug));
+  const author = { "@type": "Organization", "@id": businessId, name: shop.name, url: absoluteUrl("/") };
+
+  return (
+    <div className="interior">
+      <div className="article-container">
+        <Breadcrumbs items={[{ label: "Blog", href: "/blog" }, { label: post.title, href: path }]} />
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "BlogPosting",
+          "@id": `${url}#article`,
+          url,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          headline: post.title,
+          description: post.description,
+          image: [absoluteUrl(post.image.src)],
+          author,
+          publisher: { ...author, logo: absoluteUrl("/images/logo.png") },
+          datePublished: post.published,
+          inLanguage: "en-US",
+        }} />
+        <article>
+          <header className="article-header">
+            <p className="eyebrow">Grooming guide</p>
+            <h1 className="page-title">{post.title}</h1>
+            <p className="post-byline">By {shop.name} <span aria-hidden="true">/</span> <time dateTime={post.published}>{formatPostDate(post.published)}</time></p>
+          </header>
+          <div className="card article-image">
+            <Image src={post.image.src} alt={post.image.alt} fill preload
+              sizes="(min-width: 928px) 880px, calc(100vw - 48px)" />
+          </div>
+          <div className="prose article-prose">
+            <p className="article-lead">{post.intro}</p>
+            {post.sections.map((section) => (
+              <section key={section.heading}>
+                <h2>{section.heading}</h2>
+                {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+              </section>
+            ))}
+          </div>
+        </article>
+        <aside className="card article-related" aria-labelledby="article-services-heading">
+          <h2 id="article-services-heading">Related services in Camp Hill, PA</h2>
+          <ul>{related.map((service) => (
+            <li key={service.slug}><Link href={`/services/${service.slug}`}>{service.name}</Link></li>
+          ))}</ul>
+        </aside>
+        <Link className="text-link article-back" href="/blog">All Grooming Guides</Link>
+      </div>
+    </div>
+  );
+}
