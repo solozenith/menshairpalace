@@ -240,6 +240,20 @@ img, svg { display: block; }
 .service-duration { display: flex; align-items: center; gap: 4px; }
 .service-price { color: var(--ink); font-weight: 500; }
 
+.google-reviews { border-block: 1px solid var(--edge); text-align: center; }
+.google-reviews-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 24px;
+  color: var(--muted);
+}
+.google-reviews-rating svg { color: #946200; }
+.google-reviews-rating strong { color: var(--ink); }
+.google-reviews .button-row { flex-wrap: wrap; }
+
 .location, .site-footer { background: var(--surface); }
 .location-grid { display: grid; gap: 32px; }
 .shop-map {

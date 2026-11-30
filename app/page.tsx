@@ -61,6 +61,21 @@ export default function Home() {
       <JsonLd data={homeSchema} />
       <Hero />
       <ServicesSection />
+      <section className="section google-reviews" aria-labelledby="google-reviews-title">
+        <div className="container">
+          <h2 className="section-title" id="google-reviews-title">Google Reviews</h2>
+          <p className="google-reviews-rating">
+            <Icon name="star" size={22} />
+            <strong>{shop.googleReviews.rating} out of 5</strong>
+            <span aria-hidden="true">&middot;</span>
+            <span>{shop.googleReviews.count} reviews</span>
+          </p>
+          <div className="button-row">
+            <a className="button button--large button--dark" href={shop.directions}>Read Reviews on Google</a>
+            <a className="button button--large button--outline" href={shop.googleReviews.writeUrl}>Write a Review</a>
+          </div>
+        </div>
+      </section>
       <LocationSection />
       <AppointmentCallout />
     </>
