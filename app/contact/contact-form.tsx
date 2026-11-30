@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { legalLinks, shop } from "../site-data";
+import { smsConsentText } from "../sms";
 
 type ContactState =
   | { status: "idle" }
@@ -22,6 +23,7 @@ export function ContactForm({ submission }: { submission?: string | string[] }) 
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [smsOptIn, setSmsOptIn] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -71,17 +73,25 @@ export function ContactForm({ submission }: { submission?: string | string[] }) 
             </div>
           </div>
           <div className="contact-field">
-            <label htmlFor="contact-phone-number">Phone number <span>(optional)</span></label>
+            <label htmlFor="contact-phone-number">Phone number <span>{smsOptIn ? "(required for SMS alerts)" : "(optional)"}</span></label>
             <input id="contact-phone-number" name="phone" type="tel" autoComplete="tel" maxLength={32}
-              value={phone} onChange={(event) => setPhone(event.target.value)} />
+              required={smsOptIn} value={phone} onChange={(event) => setPhone(event.target.value)} />
           </div>
           <div className="contact-field">
             <label htmlFor="contact-message">Message <span>(optional)</span></label>
             <textarea id="contact-message" name="message" rows={4} maxLength={2000}
               value={message} onChange={(event) => setMessage(event.target.value)} />
           </div>
-          <div className="contact-policy-links">
-            {legalLinks.map(({ href, label }) => <Link className="text-link" href={href} key={href}>{label}</Link>)}
+          <div className="sms-consent">
+            <div className="sms-option">
+              <input id="sms-opt-in" name="smsOptIn" type="checkbox" value="yes" checked={smsOptIn}
+                onChange={(event) => setSmsOptIn(event.target.checked)} aria-describedby="sms-disclosure" />
+              <label htmlFor="sms-opt-in">Would you like SMS alerts? <span>(optional)</span></label>
+            </div>
+            <p id="sms-disclosure">{smsConsentText}</p>
+            <div className="contact-policy-links">
+              {legalLinks.map(({ href, label }) => <Link className="text-link" href={href} key={href}>{label}</Link>)}
+            </div>
           </div>
           {state.status === "error" && <p className="contact-error" role="alert">{state.message}</p>}
           <button type="submit" className="button button--dark">{pending ? "Sending..." : "Submit"}</button>

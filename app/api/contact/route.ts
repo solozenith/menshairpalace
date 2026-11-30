@@ -1,4 +1,5 @@
 import { contactLink, shop } from "../../site-data";
+import { smsConsentText } from "../../sms";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 let notificationWindowStart = 0;
@@ -72,6 +73,8 @@ export async function POST(request: Request) {
   const email = readField("email");
   const phone = readField("phone");
   const message = readField("message");
+  const consent = formData.getAll("smsOptIn");
+  const optedIn = consent.length === 1 && consent[0] === "yes";
 
   if (!name || name.length > 100) {
     return fail("Enter your full name (up to 100 characters).");
@@ -81,6 +84,9 @@ export async function POST(request: Request) {
   }
   if (message.length > 2000) {
     return fail("Keep your message to 2,000 characters or fewer.");
+  }
+  if (optedIn && !phone) {
+    return fail("Enter your mobile number to sign up for SMS alerts, or leave the box unchecked.");
   }
 
   const digits = phone.replace(/\D/g, "");
@@ -107,6 +113,9 @@ export async function POST(request: Request) {
   }
 
   const details = [
+    optedIn
+      ? `SMS alerts: Opted in via the ${contactLink.href} checkbox at ${new Date().toISOString()}`
+      : "SMS alerts: No consent given on this submission",
     `Name: ${name}`,
     `Email: ${email}`,
     `Phone: ${phone ? `+1${nationalNumber}` : "Not provided"}`,
@@ -122,7 +131,7 @@ export async function POST(request: Request) {
     sendEmail ? {
       channel: "email",
       subject,
-      textBody: details,
+      textBody: optedIn ? `SMS consent disclosure: ${smsConsentText}\n\n${details}` : details,
       recipients: [{ email: receiverEmail }],
     } : null,
   ].filter((payload) => payload !== null);

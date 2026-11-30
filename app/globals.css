@@ -332,8 +332,8 @@ img, svg { display: block; }
 .contact-fields { display: grid; gap: 16px; min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .contact-field-row { display: grid; gap: 16px; }
 .contact-field { display: grid; align-content: start; gap: 6px; }
-.contact-field label { font-weight: 600; }
-.contact-field label span { color: var(--muted); font-weight: 400; }
+.contact-field label, .sms-option label { font-weight: 600; }
+.contact-field label span, .sms-option label span { color: var(--muted); font-weight: 400; }
 .contact-field :is(input, textarea) {
   width: 100%;
   padding: 10px 12px;
@@ -344,6 +344,11 @@ img, svg { display: block; }
   font: inherit;
 }
 .contact-field textarea { resize: vertical; }
+.sms-consent { display: grid; gap: 8px; padding: 16px; border: 1px solid var(--edge); border-radius: 8px; background: var(--paper); }
+.sms-consent p { color: var(--muted); font-size: 14px; }
+.sms-option { display: flex; align-items: start; gap: 10px; }
+.sms-option input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--dark); }
+.sms-option :is(input, label) { cursor: pointer; }
 .contact-policy-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
 .contact-fields button { justify-self: start; }
 .contact-fields button:disabled { opacity: .65; cursor: wait; }
