@@ -391,6 +391,7 @@ img, svg { display: block; }
 @media (min-width: 640px) {
   .hero h1 { font-size: 72px; }
   .hero-content p { font-size: 20px; }
+  .hero-call { display: none; }
   .section-title { font-size: 48px; line-height: 48px; }
   .button-row, .footer-bottom { flex-direction: row; }
   .footer-bottom { justify-content: space-between; }

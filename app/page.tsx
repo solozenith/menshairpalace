@@ -5,7 +5,7 @@ import { JsonLd } from "./json-ld";
 import { LocationSection } from "./location-section";
 import { homeSchema, pageMetadata } from "./seo";
 import { ServicesSection } from "./services-section";
-import { shopPhoneNumbers } from "./site-data";
+import { shop, shopPhoneNumbers } from "./site-data";
 import { AppointmentLink } from "./site-links";
 
 export const metadata = pageMetadata({
@@ -25,6 +25,9 @@ function Hero() {
         <p>Premium grooming experiences tailored exclusively for men. Sharp fades, clean shaves, and bold new looks await.</p>
         <div className="button-row">
           <AppointmentLink />
+          <a className="button button--large button--light hero-call" href={shop.phones.bookings.href}>
+            Call for Appointment <Icon name="phone" size={16} />
+          </a>
           <Link className="button button--large button--outline-on-dark hero-services" href="/services">View Services</Link>
         </div>
       </div>
