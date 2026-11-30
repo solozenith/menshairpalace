@@ -7,7 +7,7 @@ import { Breadcrumbs } from "../../breadcrumbs";
 import { JsonLd } from "../../json-ld";
 import { absoluteUrl, businessId, pageMetadata } from "../../seo";
 import { ShopMap } from "../../shop-map";
-import { getService, services, shop } from "../../site-data";
+import { getService, locationLink, services, shop } from "../../site-data";
 import { AppointmentLink } from "../../site-links";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -85,7 +85,7 @@ export default async function ServicePage({ params }: Props) {
             <h2 id="detail-visit-heading">Visit the Shop</h2>
             <address>{shop.street}<br />{shop.city}</address>
             <a className="text-link" href={shop.phoneLink}>{shop.phone}</a>
-            <Link className="text-link" href="/#location">Map, directions, and hours</Link>
+            <Link className="text-link" href={locationLink.href}>Map, directions, and hours</Link>
             <ShopMap />
           </aside>
         </div>

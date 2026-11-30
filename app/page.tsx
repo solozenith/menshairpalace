@@ -2,11 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "./icons";
 import { JsonLd } from "./json-ld";
+import { LocationSection } from "./location-section";
 import { homeSchema, pageMetadata } from "./seo";
 import { ServicesSection } from "./services-section";
-import { ShopMap } from "./shop-map";
-import { shop, shopHours } from "./site-data";
-import { AppointmentLink, SocialLinks } from "./site-links";
+import { shop } from "./site-data";
+import { AppointmentLink } from "./site-links";
 
 export const metadata = pageMetadata({
   title: "Barbershop in Camp Hill, PA",
@@ -29,53 +29,6 @@ function Hero() {
         </div>
       </div>
       <p className="hero-caption">Camp Hill&apos;s Premier Barbershop</p>
-    </section>
-  );
-}
-
-function Location() {
-  return (
-    <section className="section location" id="location" aria-labelledby="location-title">
-      <div className="container">
-        <div className="section-intro">
-          <h2 className="section-title" id="location-title">Visit Us</h2>
-          <p>Located in Camp Hill, PA. Walk-ins welcome, appointments recommended.</p>
-        </div>
-        <div className="location-grid">
-          <div className="card waiting-area">
-            <Image src="/images/waiting-area.webp" alt="Men's Hair Palace waiting area" fill quality={85}
-              sizes="(min-width: 1024px) 912px, calc(100vw - 48px)" />
-          </div>
-          <div className="location-details">
-            <div className="card info-card">
-              <h3><Icon name="pin" size={20} /> Location</h3>
-              <address>
-                {shop.street}<br />
-                {shop.city}
-              </address>
-              <a className="button button--small button--outline" href={shop.directions} target="_blank" rel="noopener noreferrer">
-                Get Directions <Icon name="chevron" />
-              </a>
-              <ShopMap />
-            </div>
-            <div className="card info-card">
-              <h3><Icon name="clock" size={20} /> Hours</h3>
-              <dl className="hours">
-                {shopHours.map(([day, hours]) => (
-                  <div key={day} className="hours-row">
-                    <dt>{day}</dt><dd className={hours ? undefined : "closed"}>{hours?.label ?? "Closed"}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <div className="card info-card contact-card">
-              <h3>Contact</h3>
-              <a className="contact-phone" href={shop.phoneLink}><Icon name="phone" size={20} /> {shop.phone}</a>
-              <SocialLinks />
-            </div>
-          </div>
-        </div>
-      </div>
     </section>
   );
 }
@@ -103,7 +56,7 @@ export default function Home() {
       <JsonLd data={homeSchema} />
       <Hero />
       <ServicesSection />
-      <Location />
+      <LocationSection />
       <AppointmentCallout />
     </>
   );

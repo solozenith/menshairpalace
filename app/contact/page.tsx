@@ -3,7 +3,7 @@ import { Breadcrumbs } from "../breadcrumbs";
 import { Icon } from "../icons";
 import { pageMetadata } from "../seo";
 import { ShopMap } from "../shop-map";
-import { contactLink, shop } from "../site-data";
+import { contactLink, locationLink, shop } from "../site-data";
 import { AppointmentLink } from "../site-links";
 import { ContactForm } from "./contact-form";
 
@@ -30,7 +30,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
             <h2 id="contact-details-heading">Call or visit the shop</h2>
             <a className="contact-phone" href={shop.phoneLink}><Icon name="phone" size={20} /> {shop.phone}</a>
             <address>{shop.street}<br />{shop.city}</address>
-            <Link className="text-link" href="/#location">Location &amp; hours</Link>
+            <Link className="text-link" href={locationLink.href}>Location &amp; hours</Link>
             <ShopMap />
             <p>To book an appointment, use our online scheduler or call the shop. The contact form does not reserve an appointment.</p>
             <AppointmentLink />

@@ -19,16 +19,19 @@ export const shop = {
 };
 
 export const contactLink = { label: "Contact", href: "/contact" };
+export const locationLink = { label: "Location", href: "/location" };
 export const privacyLink = { label: "Privacy Policy", href: "/privacy-policy" };
 export const termsLink = { label: "Terms of Service", href: "/terms-of-service" };
 export const legalLinks = [privacyLink, termsLink];
 
 export const siteLinks = [
   { label: "Services", href: "/services" },
-  { label: "Location", href: "/#location" },
+  locationLink,
   { label: "Blog", href: "/blog" },
   contactLink,
 ];
+
+export const headerLinks = siteLinks.filter(({ href }) => href !== "/blog");
 
 export const services = [
   {

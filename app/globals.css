@@ -251,7 +251,7 @@ img, svg { display: block; }
 .waiting-area img { object-fit: cover; }
 .location-details { display: grid; gap: 24px; }
 .info-card { padding: 24px; }
-.info-card h3 {
+.info-card :is(h2, h3) {
   display: flex;
   align-items: center;
   gap: 8px;

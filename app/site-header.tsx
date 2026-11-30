@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
-import { shop, siteLinks } from "./site-data";
+import { headerLinks, shop } from "./site-data";
 
 export function SiteHeader() {
   const pathname = usePathname();
@@ -37,7 +37,7 @@ export function SiteHeader() {
             <Image src="/images/logo.png" width={48} height={48} alt={`${shop.name} home`} unoptimized />
           </Link>
           <div className="nav-links">
-            {siteLinks.map(({ href, label }) => (
+            {headerLinks.map(({ href, label }) => (
               <Link key={href} href={href} className="nav-link" aria-current={pathname === href ? "page" : undefined}>
                 {label}
               </Link>
@@ -59,7 +59,7 @@ export function SiteHeader() {
           </button>
         </div>
         <div id="mobile-menu" className="mobile-menu" hidden={!menuOpen}>
-          {siteLinks.map(({ href, label }) => (
+          {headerLinks.map(({ href, label }) => (
             <Link key={href} href={href} className="mobile-nav-link" aria-current={pathname === href ? "page" : undefined}
               onClick={() => setMenuOpen(false)}>
               {label}
