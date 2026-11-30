@@ -1,23 +1,16 @@
-import { randomUUID } from "node:crypto";
-import { realpath, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative, sep } from "node:path";
-import { absoluteUrl } from "../../seo";
 import { contactLink, shop } from "../../site-data";
-import { smsConsentText, smsProgram } from "../../sms";
 
-const recentConfirmations = new Map<string, number>();
-let confirmationWindowStart = 0;
-let confirmationsInWindow = 0;
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+let notificationWindowStart = 0;
+let notificationsInWindow = 0;
 
-type ContactResult =
-  | { status: "success"; notice?: string }
-  | { status: "error"; message: string };
+type ContactResult = { status: "success" } | { status: "error"; message: string };
 
 export async function POST(request: Request) {
   const respond = (result: ContactResult, status = 200) => {
     const headers = { "Cache-Control": "no-store", Vary: "Accept" };
     if (request.headers.get("accept")?.includes("text/html")) {
-      const submission = result.status === "error" ? "error" : result.notice ? "unconfirmed" : "saved";
+      const submission = result.status === "success" ? "sent" : "error";
       return new Response(null, {
         status: 303,
         headers: { ...headers, Location: `${contactLink.href}?submission=${submission}` },
@@ -79,20 +72,15 @@ export async function POST(request: Request) {
   const email = readField("email");
   const phone = readField("phone");
   const message = readField("message");
-  const consent = formData.getAll("smsOptIn");
-  const optedIn = consent.length === 1 && consent[0] === "yes";
 
   if (!name || name.length > 100) {
     return fail("Enter your full name (up to 100 characters).");
   }
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (email.length > 254 || !emailPattern.test(email)) {
     return fail("Enter a valid email address.");
   }
   if (message.length > 2000) {
     return fail("Keep your message to 2,000 characters or fewer.");
-  }
-  if (optedIn && !phone) {
-    return fail("Enter your mobile number to sign up for SMS alerts, or leave the box unchecked.");
   }
 
   const digits = phone.replace(/\D/g, "");
@@ -103,92 +91,69 @@ export async function POST(request: Request) {
     return fail("Enter a 10-digit U.S. phone number, with or without the +1 country code.");
   }
 
-  const normalizedPhone = phone ? `+1${nationalNumber}` : null;
-  const directory = process.env.FORM_SUBMISSIONS_DIR?.trim();
-
-  // Retain the inquiry and exact consent disclosure before requesting any messages.
-  try {
-    if (!directory || !isAbsolute(directory)) throw new Error("Private submission directory required");
-    const storage = await realpath(directory);
-    const fromApp = relative(await realpath(process.cwd()), storage);
-    if (!isAbsolute(fromApp) && fromApp.split(sep)[0] !== "..") {
-      throw new Error("Submission directory must be outside the app");
-    }
-
-    await writeFile(join(storage, `${randomUUID()}.json`), JSON.stringify({
-      name,
-      email,
-      phone: normalizedPhone,
-      message: message || null,
-      source: absoluteUrl(contactLink.href),
-      submittedAt: new Date().toISOString(),
-      smsConsent: optedIn ? { method: "web-form-checkbox", disclosure: smsConsentText } : null,
-    }) + "\n", { flag: "wx", mode: 0o600, flush: true });
-  } catch {
-    console.error("Contact submission storage is unavailable. No confirmations were sent.");
-    return fail(`We couldn't save your submission. Please try again or call us at ${shop.phone}.`, 503);
-  }
-
-  const firstName = name.match(/^[\p{L}\p{M}'\u2019-]{1,40}(?=\s|$)/u)?.[0] ?? "there";
   const sendSms = process.env.FORM_SEND_SMS?.trim().toLowerCase() === "true";
   const sendEmail = process.env.FORM_SEND_EMAIL?.trim().toLowerCase() === "true";
-  const smsBody = process.env.FORM_SMS_BODY?.trim() || "Hi @@firstName@@, you're signed up for appointment alerts.";
+  const receiverPhone = process.env.FORM_RECEIVER_PHONE?.trim() ?? "";
+  const receiverEmail = process.env.FORM_RECEIVER_EMAIL?.trim() ?? "";
+  const apiKey = process.env.ZUDSA_API_KEY?.trim();
+  const apiUrl = process.env.ZUDSA_API_URL?.trim() || "https://zudsa.com/api/v1/messages/send";
+  const url = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
+  const deliveryError = `We couldn't send your submission. Please try again or call us at ${shop.phone}.`;
+  if ((!sendSms && !sendEmail) || !apiKey || !url || url.protocol !== "https:" || url.username || url.password ||
+    (sendSms && !/^\+[1-9]\d{7,14}$/.test(receiverPhone)) ||
+    (sendEmail && (receiverEmail.length > 254 || !emailPattern.test(receiverEmail)))) {
+    console.error("Contact notifications require an enabled channel, a valid owner recipient for each enabled channel, and Zudsa credentials.");
+    return fail(deliveryError, 503);
+  }
+
+  const details = [
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Phone: ${phone ? `+1${nationalNumber}` : "Not provided"}`,
+    `Message: ${message || "Not provided"}`,
+  ].join("\n");
+  const subject = `New ${shop.name} contact submission`;
   const messages = [
-    sendSms && optedIn && normalizedPhone ? {
+    sendSms ? {
       channel: "sms",
-      body: `${shop.name}: ${smsBody} ${smsProgram.frequency} ${smsProgram.rates} ${smsProgram.replyInstructions}`,
-      recipients: [{ phone: normalizedPhone, firstName }],
+      body: `${subject}\n\n${details}`,
+      recipients: [{ phone: receiverPhone }],
     } : null,
     sendEmail ? {
       channel: "email",
-      subject: process.env.FORM_EMAIL_SUBJECT?.trim() || `${shop.name} received your submission`,
-      textBody: process.env.FORM_EMAIL_TEXT_BODY?.trim() || "Hi @@firstName@@, we received your submission. This is not an appointment confirmation.",
-      recipients: [{ email, firstName }],
+      subject,
+      textBody: details,
+      recipients: [{ email: receiverEmail }],
     } : null,
   ].filter((payload) => payload !== null);
 
-  // Suppress repeated confirmations without dropping legitimate inquiries.
   const now = Date.now();
-  if (now - confirmationWindowStart >= 60_000) {
-    confirmationWindowStart = now;
-    confirmationsInWindow = 0;
-    for (const [key, expires] of recentConfirmations) {
-      if (expires <= now) recentConfirmations.delete(key);
-    }
+  if (now - notificationWindowStart >= 60_000) {
+    notificationWindowStart = now;
+    notificationsInWindow = 0;
   }
+  if (notificationsInWindow + messages.length > 20) {
+    return fail(`We're receiving too many submissions right now. Please wait a minute or call us at ${shop.phone}.`, 429);
+  }
+  notificationsInWindow += messages.length;
 
-  const apiKey = process.env.ZUDSA_API_KEY?.trim();
-  const apiUrl = process.env.ZUDSA_API_URL?.trim() || "https://zudsa.com/api/v1/messages/send";
-  const failed = (await Promise.all(messages.map(async (payload) => {
-    const destination = payload.channel === "sms" ? normalizedPhone : email.toLowerCase();
-    const key = `${payload.channel}:${destination}`;
-    if (confirmationsInWindow >= 20 || (recentConfirmations.get(key) ?? 0) > now) return null;
-    recentConfirmations.set(key, now + 5 * 60_000);
-    confirmationsInWindow += 1;
-
+  const accepted = await Promise.all(messages.map(async (payload) => {
     try {
-      const url = new URL(apiUrl);
-      if (!apiKey || url.protocol !== "https:" || url.username || url.password) {
-        console.error("Zudsa confirmations require a server-side API key and HTTPS endpoint.");
-      } else {
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
-          body: JSON.stringify(payload),
-          cache: "no-store",
-          redirect: "error",
-          signal: AbortSignal.timeout(8000),
-        });
-        if (response.ok) return null;
-        console.error(`Zudsa ${payload.channel} confirmation rejected (HTTP ${response.status}).`);
-      }
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (response.ok) return true;
+      console.error(`Zudsa ${payload.channel} owner notification rejected (HTTP ${response.status}).`);
     } catch {
-      console.error(`Zudsa ${payload.channel} confirmation request failed.`);
+      console.error(`Zudsa ${payload.channel} owner notification request failed.`);
     }
-    return payload.channel === "sms" ? "text" : "email";
-  }))).filter((channel) => channel !== null);
+    return false;
+  }));
 
-  return respond(failed.length > 0
-    ? { status: "success", notice: `Your submission is saved, but we couldn't verify your confirmation by ${failed.join(" or ")} was sent.` }
-    : { status: "success" });
+  return accepted.some(Boolean) ? respond({ status: "success" }) : fail(deliveryError, 502);
 }

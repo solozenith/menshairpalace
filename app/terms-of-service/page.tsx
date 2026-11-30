@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { Breadcrumbs } from "../breadcrumbs";
 import { pageMetadata } from "../seo";
-import { contactLink, privacyLink, shop, termsLink } from "../site-data";
-import { smsProgram } from "../sms";
+import { privacyLink, shop, termsLink } from "../site-data";
 
 export const metadata = pageMetadata({
   title: termsLink.label,
-  description: `Website, appointment, and SMS program terms for ${shop.name}.`,
+  description: `Website and appointment terms for ${shop.name}.`,
   path: termsLink.href,
 });
 
@@ -19,7 +18,7 @@ export default function TermsOfServicePage() {
           <header className="page-intro">
             <p className="eyebrow">{shop.name}</p>
             <h1 className="page-title">{termsLink.label}</h1>
-            <p className="page-deck">These terms cover use of this website, booking appointments, and receiving optional appointment text alerts.</p>
+            <p className="page-deck">These terms cover use of this website and booking appointments.</p>
           </header>
           <div className="prose">
             <section>
@@ -27,19 +26,8 @@ export default function TermsOfServicePage() {
               <p>Please provide accurate information when you contact us. Sending a contact form does not book, confirm, change, or cancel an appointment. To schedule a visit, use our <a className="text-link" href={shop.booking}>online scheduler</a> or call the shop. Follow the instructions provided when you book to change or cancel your appointment.</p>
             </section>
             <section>
-              <h2>{shop.name} Appointment SMS Alerts</h2>
-              <p>If you check the optional SMS box on our <Link className="text-link" href={contactLink.href}>contact form</Link> and submit it, you agree to receive SMS alerts at the mobile number you provide for {smsProgram.purpose}. {smsProgram.signupConfirmation} This program does not send marketing messages. Only opt in with a mobile number that you use.</p>
-              <p>{smsProgram.optional}</p>
-              <ul>
-                <li><strong>Frequency and rates:</strong> {smsProgram.frequency} {smsProgram.rates}</li>
-                <li><strong>Opt out:</strong> Reply <strong>STOP</strong> to any program text to unsubscribe. You may receive one final message confirming that you opted out.</li>
-                <li><strong>Help:</strong> Reply <strong>HELP</strong> to a program text or call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a> for support.</li>
-                <li><strong>Delivery:</strong> Carriers are not liable for delayed or undelivered messages.</li>
-              </ul>
-            </section>
-            <section>
               <h2>Privacy and support</h2>
-              <p>Our <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link> explains how we handle contact information and messaging consent. For questions about these terms or your appointment, call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a>.</p>
+              <p>Our <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link> explains how we handle contact information. For questions about these terms or your appointment, call <a className="text-link" href={shop.phoneLink}>{shop.phone}</a>.</p>
             </section>
           </div>
         </article>

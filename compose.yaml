@@ -11,10 +11,4 @@ services:
         required: false
     environment:
       SITE_URL: ${SITE_URL:-}
-      FORM_SUBMISSIONS_DIR: /var/lib/mhp/submissions
-    volumes:
-      - submissions:/var/lib/mhp/submissions
     restart: unless-stopped
-
-volumes:
-  submissions:

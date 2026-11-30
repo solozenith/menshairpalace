@@ -9,7 +9,7 @@ import { ContactForm } from "./contact-form";
 
 export const metadata = pageMetadata({
   title: contactLink.label,
-  description: `Contact ${shop.name} in Camp Hill, PA, or sign up for optional appointment text alerts.`,
+  description: `Send a message to ${shop.name} in Camp Hill, PA.`,
   path: contactLink.href,
 });
 
@@ -22,7 +22,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <header className="page-intro">
           <p className="eyebrow">{shop.locality}, {shop.region}</p>
           <h1 className="page-title">Contact Us</h1>
-          <p className="page-deck">Send {shop.name} a question or sign up for optional appointment text alerts.</p>
+          <p className="page-deck">Send {shop.name} a question or get in touch with the shop.</p>
         </header>
         <div className="contact-layout">
           <ContactForm key={typeof submission === "string" ? submission : undefined} submission={submission} />
