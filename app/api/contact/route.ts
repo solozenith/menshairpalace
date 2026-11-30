@@ -122,6 +122,7 @@ export async function POST(request: Request) {
     `Message: ${message || "Not provided"}`,
   ].join("\n");
   const subject = `New ${shop.name} contact submission`;
+  const textBody = optedIn ? `SMS consent disclosure: ${smsConsentText}\n\n${details}` : details;
   const messages = [
     sendSms ? {
       channel: "sms",
@@ -131,7 +132,12 @@ export async function POST(request: Request) {
     sendEmail ? {
       channel: "email",
       subject,
-      textBody: optedIn ? `SMS consent disclosure: ${smsConsentText}\n\n${details}` : details,
+      textBody,
+      htmlBody: `<div>${textBody
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replace(/\r\n?|\n/g, "<br>")}</div>`,
       recipients: [{ email: receiverEmail }],
     } : null,
   ].filter((payload) => payload !== null);
