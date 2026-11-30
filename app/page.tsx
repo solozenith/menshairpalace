@@ -26,7 +26,7 @@ function Hero() {
         <div className="button-row">
           <AppointmentLink />
           <a className="button button--large button--light hero-call" href={shop.phones.bookings.href}>
-            Call for Appointment <Icon name="phone" size={16} />
+            Call Now to Book <Icon name="phone" size={16} />
           </a>
           <Link className="button button--large button--outline-on-dark hero-services" href="/services">View Services</Link>
         </div>
