@@ -20,7 +20,7 @@ export const shop = {
     count: 83,
     writeUrl: "https://search.google.com/local/writereview?placeid=ChIJu8lrFuvDyIkRRY1gHbcqxrQ",
   },
-  mapEmbed: "https://maps.google.com/maps?q=Men%27s+Hair+Palace+Camp+Hill+PA&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  mapEmbed: "https://maps.google.com/maps?iwloc=&output=embed&q=Men%27s+Hair+Palace+Camp+Hill+PA&t=k&z=16&hl=en",
   facebook: "https://www.facebook.com/profile.php?id=61577183498318",
   instagram: "https://www.instagram.com/mens_hair_palace/",
 };
