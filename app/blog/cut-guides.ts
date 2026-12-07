@@ -1,4 +1,5 @@
 ﻿import { makeGuide } from "./guide";
+import { buzzCrewDiagram, chairImage, waitingAreaImage } from "./images";
 
 export const cutGuides = [
   makeGuide("haircuts", {
@@ -38,6 +39,8 @@ export const cutGuides = [
   }),
   makeGuide("haircuts", {
     slug: "first-barbershop-visit-checklist-men",
+    updated: "2026-12-07",
+    image: waitingAreaImage,
     title: "First Barbershop Visit Checklist for Men",
     description:
       "A simple checklist for your first men's barbershop visit: what to bring, what to say, and how to leave with a cut you can repeat at home.",
@@ -60,6 +63,7 @@ export const cutGuides = [
           "Let the barber mirror your hair and explain the plan before they start cutting. It's normal to ask, \"How much are you taking off the sides?\" That one question prevents most surprises. If you're nervous about length, ask to keep a little more on the first pass. You can always go shorter, but you can't put hair back.",
           "If you're unsure about any step, ask. A good barbershop conversation is a two-way street, and most first-visit jitters come from not knowing what is expected. There's no dress code and no quiz. The barber wants the same thing you do: a cut that fits your head and your morning routine.",
         ],
+        image: { ...chairImage, caption: "At the mirror, point out your usual part and where you want the hair to sit above your ears before the cut starts." },
       },
       {
         heading: "After the cut: learning to repeat it",
@@ -68,6 +72,7 @@ export const cutGuides = [
           "Ask one practical styling question as well. If your hair falls flat, ask how to add height without making it greasy. If the fringe splits, ask how the barber dried it. A barbershop visit is also a chance to learn, and the instructions are usually easier to follow than a video when someone has just worked on your own head.",
           "It also helps to ask about the finish. Whether you want a clean edge or a softer neckline changes how the cut reads in a week, so decide with a little guidance rather than loitering at the counter. Those small choices are the difference between a cut that looks finished and one that looks like it's still waiting for a second visit.",
         ],
+        link: { href: "/blog/walk-in-or-book-haircut-camp-hill-pa", label: "Plan a walk-in or book a time in Camp Hill" },
       },
     ],
   }),
@@ -108,20 +113,25 @@ export const cutGuides = [
   }),
   makeGuide("haircuts", {
     slug: "crew-cut-vs-buzz-cut",
+    updated: "2026-12-07",
     title: "Crew Cut vs. Buzz Cut: Which Short Cut Fits You?",
     description:
-      "Compare a crew cut and a buzz cut by length, shape, maintenance, and styling needs so you can choose the right short men's haircut.",
-    seoTitle: "Crew Cut vs. Buzz Cut for Men",
+      "The quickest way to tell a crew cut from an all-over buzz is to look at the front. Compare their profiles, styling, and grow-out before choosing a cut.",
+    seoTitle: "Crew Cut vs. Buzz Cut: Shape and Length",
     intro:
-      "Crew cuts and buzz cuts both leave you with short hair, but they aren't the same cut. A buzz is an even layer around the whole head; a crew cut keeps the top slightly longer and the sides shorter, with a soft blend between them. That small difference changes how the cut shows shape, how it grows out, and how much styling you need.",
+      "An all-over buzz cut leaves the front about as short as the crown. A crew cut leaves the front longer, so you can brush it up or over while the top gets progressively shorter toward the back. Either cut can have faded sides. To tell them apart in a photo, look at the hair above the forehead, not at the ears.",
     sections: [
       {
         heading: "Where the two cuts differ",
         paragraphs: [
-          "A crew cut keeps a bit more length through the front and top and takes the sides down closer to the skin, usually with a taper rather than an all-over single guard. The result is a top that looks a touch fuller with a clean side. A buzz cut applies roughly one length everywhere, so the outline of the head carries more of the look. A crew cut reads as a designed shape; a buzz reads as a clean crop.",
-          "Both are short cuts, but the silhouette is the giveaway. Look from the side: a crew cut has a visible ridge where the longer top meets the shorter side, while a buzz flows more evenly. When you book a Haircut at a men's barbershop, describe the silhouette you want instead of just saying \"short\" so the barber starts from the right place.",
-          "Whichever cut you choose, let the barber see your hair unproducted at the start. Product can hide how the top sits and make a crew cut look like a buzz. Bring the shape you want into the conversation early, and ask how the cut will look when it's a few weeks old, because that's the version you'll live with most.",
+          "On an all-over buzz, the hair follows the curve of the skull like a close-fitting cap. A crew cut changes that silhouette: viewed from the side, there's a small rise at the front. The crown can stay short even if you want enough fringe to nudge sideways with your fingers.",
+          "Barbers sometimes use 'buzz cut' for a whole family of short clipper cuts. If the name could go either way, describe the profile you want:",
         ],
+        bullets: [
+          "All-over buzz: 'Use the same guard on top and at the front. Tidy the edges, but I don't want a fade.'",
+          "Crew cut: 'Leave enough at the front to brush up. Take it shorter toward the crown and blend the sides without going to skin.'",
+        ],
+        image: { ...buzzCrewDiagram, caption: "Compare the two outlines above the forehead. Short sides alone don't distinguish a buzz from a crew cut." },
       },
       {
         heading: "Which cut suits which hair",
@@ -136,8 +146,8 @@ export const cutGuides = [
         paragraphs: [
           "Both cuts are low-effort between visits, but they grow out differently. A crew cut's blended sides soften gradually, and the top can be pushed back or combed forward as it gets longer, so it stays wearable for a while. A buzz keeps its shape best near the original length and then starts to look rounder and shaggier on the sides.",
           "Whichever you pick, ask the barber to show you where the length is on the top and sides and how long it should stay. That helps you decide your return visit and keeps the shape predictable. If you're on the fence, a crew cut gives you more options when you let it grow out, while a buzz is the easier choice if you want the cut to look the same after every trim.",
-          "A side part also works as a foundation. Once you have a clean parted shape, you can push the front up, let the fringe fall, or keep it combed tight without starting from a new cut. Ask your barber how the part line will sit as it grows, so the shape holds until you're ready to book again.",
         ],
+        link: { href: "/blog/grow-out-buzz-cut-into-crew-cut", label: "How to grow an existing buzz into a crew cut" },
       },
     ],
   }),
@@ -241,8 +251,8 @@ export const cutGuides = [
         paragraphs: [
           "Ask how the cut should be dried at home. Thick hair can be easier to control when it's dried in the direction of the style and then given a light product that adds a little hold without weight. A heavy, wet product can make thick hair feel clumped and harder to shape. Start with a small amount and build up.",
           "If the cut starts feeling wide a week after a visit, mention it next time so your barber can adjust the sides and the weight points. Thick hair benefits from a consistent set of cutting decisions across visits. A Haircut booked at a men's barbershop keeps that continuity, and the barber can refine the same shape instead of starting over each time.",
-          "If your forehead or crown is where you notice thinning, say it plainly so the barber can plan around it. Fine hair cut with intention can look full without any trickery. A quiet, well-shaped cut that matches your hair does more than a style that only works on thicker hair in a photo.",
         ],
+        link: { href: "/blog/hair-sticks-out-at-sides-after-haircut", label: "What to check if the sides still stick out" },
       },
     ],
   }),
@@ -278,6 +288,7 @@ export const cutGuides = [
           "Between visits, keep the outline tidy, especially around the ears and neck, so the cut still looks intentional. Because fine hair shows the shape clearly, small maintenance makes the overall look hold up. Book a Haircut, and consider adding a Leathered Shampoo Wash if you want the cut to finish with a clean, relaxed wash rather than going home with loose ends.",
           "A cowlick at the temple or the side is the quiet one. It can make a taper look uneven or a side part drift. Point it out and ask the barber to leave a little more weight there so the hair bends the right way. Small changes in the length at a cowlick often do more than extra styling.",
         ],
+        link: { href: "/blog/style-fine-straight-hair-without-flattening-it", label: "Try a lighter styling routine for fine, straight hair" },
       },
     ],
   }),

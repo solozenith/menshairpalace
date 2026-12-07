@@ -1,4 +1,5 @@
 import { makeGuide } from "./guide";
+import { mustacheDiagram } from "./images";
 
 export const beardGuides = [
   makeGuide("beard-shaves", {
@@ -102,12 +103,13 @@ export const beardGuides = [
 
   makeGuide("beard-shaves", {
     slug: "mustache-trim-with-beard",
+    updated: "2026-12-07",
     title: "Trimming a Mustache to Sit Right on the Lip",
     seoTitle: "How to Trim a Mustache With a Full Beard",
     description:
       "Keep the mustache clean of the lip without ruining its shape. Learn where to trim, where to leave length, and how it changes a fuller beard.",
     intro:
-      "A mustache is the one part of a beard that sits right over skin, and that makes it the area most likely to get over-trimmed. Cut too high and the lip outline looks wrong and the middle goes thin. Cut too little and hair curls over the mouth and picks up everything you eat. The goal is a mustache that clears the lip without losing its body.",
+      "If your mustache catches on your cup, you may need only a lip-line trim, not a shorter beard. The barber can clear the hairs that cross the upper lip while leaving the weight above it and the longer ends at the corners of your mouth.",
     sections: [
       {
         heading: "Set the lip line without going high",
@@ -119,14 +121,16 @@ export const beardGuides = [
       {
         heading: "Tame the sides without squaring them",
         paragraphs: [
-          "The corners of the mustache, where it joins the beard, can be shaped with scissors or a trimmer. Leaving a little length at the corners keeps the mustache flowing into the beard rather than ending in a hard step. If the two sideburn points curl downward past the lip line, they can be trimmed back to sit level with the center.",
+          "At the corners of the mouth, decide whether the ends should meet the beard or sit apart. Leaving some length there keeps a mustache flowing into a full beard. If the ends curl into your mouth, show your barber where they catch before asking for both sides to be shortened.",
           "If you wax or train the mustache to sweep sideways, tell the barber before the trim. A mustache trained sideways needs length at the ends and a clean lip line, not a shorter center. Cutting it all to one length is fine for a natural, unstyled mustache but ruins the sweep. Match the trim to how you actually wear the mustache, not to a photo of a different style.",
         ],
+        image: { ...mustacheDiagram, caption: "In the middle example, the ends meet the beard at the corners of the mouth. Leaving that connection intact is a separate decision from clearing the lip." },
+        link: { href: "/blog/should-mustache-be-shorter-than-beard", label: "Compare a shorter, blended, or longer mustache" },
       },
       {
         heading: "Keep it maintained between visits",
         paragraphs: [
-          "The lip line shows growth quickly, in a matter of days, so many men want a small cleanup between appointments. A safety razor at home along the existing line is usually enough if you follow the exact edge the barber set. Don't chase the line higher each time. Restore it, then stop.",
+          "After a few days, comb the mustache dry in the direction you wear it and check the edge with your mouth relaxed. If only a couple of tips cross the lip, those are the only ones that need attention. Don't move the whole line up to match one short spot.",
           "Use a small comb to lift the mustache and check the length before trimming anything at home. If the hair curls, trim less than you think you need and test after each pass. A mustache that grows fast needs a lighter touch than a dense, straight one. A little patience keeps the shape intact until the next visit.",
         ],
       },

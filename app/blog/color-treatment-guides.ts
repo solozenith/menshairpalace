@@ -231,6 +231,7 @@ export const colorTreatmentGuides = [
           'Tight sides and short back sections leave little room for colored hair near the ears and neckline. If you want to see the tone clearly, the top is often the best place to concentrate a partial color or partial highlights. A full service on a very short cut may disappear quickly.',
           'Highlights designed for a longer top look different once that length is removed. When you book, show the cut you want and tell the provider how often you trim. That lets them put the light where the style keeps it visible for the life of the color.',
         ],
+        link: { href: '/blog/highlights-on-a-buzz-cut', label: 'Will highlights show on a buzz cut?' },
       },
       {
         heading: 'What to bring and what to ask',

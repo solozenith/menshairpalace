@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="402" viewBox="0 0 720 402" role="img" aria-labelledby="title desc">
+  <title id="title">All-over buzz cut and crew cut in profile</title>
+  <desc id="desc">Two identical side profiles. The buzz follows the curve of the head. The crew is higher above the forehead, with a shorter crown and sides.</desc>
+  <defs>
+    <g id="head">
+      <path d="M94 232Q117 214 114 186Q85 159 83 125Q80 82 112 58Q144 33 180 45Q213 52 221 79L226 97Q226 106 236 122Q241 130 229 132L222 133Q220 140 226 145Q229 150 223 153Q229 159 222 164Q220 177 209 181L184 186Q168 193 165 206L165 229Z" fill="#e7d8c4" stroke="#62594f" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M204 102q9-5 16 0m-13 6q5 2 9-1m4 43q-8 2-14 0" stroke="#62594f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    </g>
+    <path id="ear" d="M131 125Q125 111 135 105Q147 100 151 111Q156 123 144 133Q138 140 133 135m2-19q9-8 11 1l-5 9" stroke="#786a59" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </defs>
+  <rect width="720" height="402" fill="#faf8f3"/>
+  <path d="M360 30v339" stroke="#dad4c9"/>
+  <g transform="translate(17 17) scale(1.12)">
+    <use href="#head"/>
+    <path d="M96 166Q77 144 76 109Q75 72 102 48Q137 18 178 34Q211 43 225 73L222 86Q216 76 208 68Q198 78 182 81Q166 84 155 104Q146 98 136 102Q124 109 129 125Q116 144 111 169Z" fill="#443f39"/>
+    <use href="#ear"/>
+    <path d="m122 49 4-3m14-4 4-2m15 0 4 1m16 4 4 2m12 4 4 3" fill="none" stroke="#989085" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(377 17) scale(1.12)">
+    <use href="#head"/>
+    <path d="M96 166Q77 144 76 109Q75 72 101 48Q122 29 147 28Q181 27 211 13Q227 7 236 12Q226 24 219 30Q230 27 237 23Q236 48 221 73L222 86Q216 76 208 68Q198 78 182 81Q166 84 155 104Q146 98 136 102Q124 109 129 125Q116 144 111 169Z" fill="#443f39"/>
+    <path d="M108 61q37-29 74-29q20-1 36-9m-55 23q35-3 58-19" fill="none" stroke="#82796d" stroke-width="2" stroke-linecap="round"/>
+    <use href="#ear"/>
+  </g>
+  <g text-anchor="middle" fill="#302c27" font-family="Georgia, serif" font-size="32">
+    <text x="180" y="325">All-over buzz</text><text x="540" y="325">Crew cut</text>
+  </g>
+  <g text-anchor="middle" fill="#544e45" font-family="sans-serif" font-size="25">
+    <text x="180" y="363">Even length</text><text x="540" y="363">Longer at the front</text>
+  </g>
+</svg>

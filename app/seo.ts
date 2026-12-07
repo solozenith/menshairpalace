@@ -22,9 +22,10 @@ type SeoPage = {
   path: string;
   image?: { src: string; alt: string; width?: number; height?: number };
   published?: string;
+  modified?: string;
 };
 
-export function pageMetadata({ title, description, path, image = storefront, published }: SeoPage): Metadata {
+export function pageMetadata({ title, description, path, image = storefront, published, modified }: SeoPage): Metadata {
   const pageTitle = `${title} | ${shop.name}`;
   const canonical = absoluteUrl(path);
   const socialImage = { url: absoluteUrl(image.src), alt: image.alt, width: image.width, height: image.height };
@@ -40,7 +41,7 @@ export function pageMetadata({ title, description, path, image = storefront, pub
       siteName: shop.name,
       locale: "en_US",
       images: [socialImage],
-      ...(published ? { type: "article", publishedTime: published } : { type: "website" }),
+      ...(published ? { type: "article", publishedTime: published, modifiedTime: modified } : { type: "website" }),
     },
     twitter: {
       card: "summary_large_image",

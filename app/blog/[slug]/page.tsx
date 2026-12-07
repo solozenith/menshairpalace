@@ -8,7 +8,7 @@ import { absoluteUrl, businessId, pageMetadata } from "../../seo";
 import { services, shop } from "../../site-data";
 import { AppointmentLink } from "../../site-links";
 import { bookingMenu, guideTopics } from "../guide";
-import { formatPostDate, posts } from "../posts";
+import { formatPostDate, postImagePaths, posts, type GuideImage } from "../posts";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -33,7 +33,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: `/blog/${post.slug}`,
     image: { width: 1024, height: 768, ...post.image },
     published: post.published,
+    modified: post.updated,
   });
+}
+
+function ArticleFigure({ image, caption, cover = false }: { image: GuideImage; caption?: string; cover?: boolean }) {
+  const portrait = !cover && image.width && image.height && image.height > image.width;
+  return (
+    <figure className={portrait ? "article-figure article-figure--portrait" : "article-figure"}>
+      <div className={cover ? "card article-image" : "card article-inset"}>
+        <Image src={image.src} alt={image.alt} {...(cover
+          ? { fill: true, preload: true, sizes: "(min-width: 928px) 880px, calc(100vw - 48px)" }
+          : { width: image.width, height: image.height, sizes: portrait ? "(min-width: 528px) 480px, calc(100vw - 48px)" : "(min-width: 848px) 800px, calc(100vw - 48px)" })} />
+      </div>
+      {(caption || image.credit) && (
+        <figcaption>
+          {caption}{caption && image.credit && " "}
+          {image.credit && <>Photo: <a className="text-link" href={image.credit.href}>{image.credit.label}</a>.</>}
+        </figcaption>
+      )}
+    </figure>
+  );
 }
 
 export default async function BlogPostPage({ params }: Props) {
@@ -56,22 +76,22 @@ export default async function BlogPostPage({ params }: Props) {
           mainEntityOfPage: { "@type": "WebPage", "@id": url },
           headline: post.title,
           description: post.description,
-          image: [absoluteUrl(post.image.src)],
+          image: postImagePaths(post).map(absoluteUrl),
           author,
           publisher: { ...author, logo: absoluteUrl("/images/logo.png") },
           datePublished: post.published,
+          dateModified: post.updated ?? post.published,
           inLanguage: "en-US",
         }} />
         <article>
           <header className="article-header">
             <p className="eyebrow">{topic.label}</p>
             <h1 className="page-title">{post.title}</h1>
-            <p className="post-byline">By {shop.name} <span aria-hidden="true">/</span> <time dateTime={post.published}>{formatPostDate(post.published)}</time></p>
+            <p className="post-byline">By {shop.name} <span aria-hidden="true">/</span> <time dateTime={post.published}>{formatPostDate(post.published)}</time>
+              {post.updated && <> (updated <time dateTime={post.updated}>{formatPostDate(post.updated)}</time>)</>}
+            </p>
           </header>
-          <div className="card article-image">
-            <Image src={post.image.src} alt={post.image.alt} fill preload
-              sizes="(min-width: 928px) 880px, calc(100vw - 48px)" />
-          </div>
+          <ArticleFigure image={post.image} cover />
           <div className="prose article-prose">
             <p className="article-lead">{post.intro}</p>
             {post.sections.map((section) => (
@@ -79,6 +99,8 @@ export default async function BlogPostPage({ params }: Props) {
                 <h2>{section.heading}</h2>
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
                 {section.bullets && <ul>{section.bullets.map((bullet) => <li key={bullet}>{bullet}</li>)}</ul>}
+                {section.image && <ArticleFigure image={section.image} caption={section.image.caption} />}
+                {section.link && <Link className="text-link article-section-link" href={section.link.href}>{section.link.label}</Link>}
               </section>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Breadcrumbs } from "../breadcrumbs";
 import { pageMetadata } from "../seo";
@@ -20,7 +21,7 @@ export default function BlogPage() {
         <header className="page-intro">
           <p className="eyebrow">{shop.name}</p>
           <h1 className="page-title">The Grooming Blog</h1>
-          <p className="page-deck">Classic cuts, clean beard lines, and grooming that fits your routine. If you prefer a barbershop to a women's salon, you can also book color, waxing, and pedicures without a separate trip.</p>
+          <p className="page-deck">Not sure which guard to ask for, how much mustache to keep, or what to book? Browse practical guides from our Camp Hill barbershop.</p>
         </header>
         <nav className="related-links" aria-label="Browse grooming topics">
           <ul>{Object.entries(guideTopics).map(([topic, { label }]) => (
@@ -33,10 +34,11 @@ export default function BlogPage() {
             <div className="blog-grid">
               {posts.filter((post) => post.topic === topic).map((post) => (
                 <article className="card post-card" key={post.slug}>
-                  <div className="post-card-body">
-                    <h3><Link href={`/blog/${post.slug}`} className="card-link" prefetch={false}>{post.title}</Link></h3>
-                    <p>{post.description}</p>
+                  <div className="post-card-image">
+                    <Image src={post.image.src} alt={post.image.alt} fill sizes="(min-width: 1024px) 120px, 80px" />
                   </div>
+                  <h3><Link href={`/blog/${post.slug}`} className="card-link" prefetch={false}>{post.title}</Link></h3>
+                  <p>{post.description}</p>
                 </article>
               ))}
             </div>

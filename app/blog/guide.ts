@@ -1,14 +1,8 @@
 import type { ServiceSlug } from "../site-data";
+import { chairImage, highlightsImage, storefrontImage } from "./images";
 import type { BlogPost } from "./posts";
 
 export const bookingMenu = "https://menshairpalace.bookedby.com/store/7574a325-0c4d-11f1-b290-0affde95d7ff/services?sortType%3DDefault";
-
-const storefrontImage = {
-  src: "/images/storefront.webp",
-  alt: "Men's Hair Palace storefront in Camp Hill",
-  width: 2560,
-  height: 1920,
-};
 
 export const guideTopics = {
   haircuts: {
@@ -23,12 +17,12 @@ export const guideTopics = {
   },
   color: {
     label: "Hair & beard color",
-    image: { src: "/images/color.webp", alt: "Color foils in a client's hair" },
+    image: highlightsImage,
     services: ["color-highlights"],
   },
   treatments: {
     label: "Face & scalp treatments",
-    image: storefrontImage,
+    image: chairImage,
     services: ["facial-treatments"],
   },
   waxing: {
@@ -46,14 +40,14 @@ export const guideTopics = {
 export type GuideTopic = keyof typeof guideTopics;
 
 type GuideContent = Pick<BlogPost, "slug" | "title" | "description" | "intro" | "sections"> &
-  Partial<Pick<BlogPost, "seoTitle" | "image" | "relatedServices">>;
+  Partial<Pick<BlogPost, "seoTitle" | "image" | "relatedServices" | "published" | "updated">>;
 
 export function makeGuide(topic: GuideTopic, content: GuideContent): BlogPost {
   const defaults = guideTopics[topic];
   return {
     ...content,
     topic,
-    published: "2026-12-01",
+    published: content.published ?? "2026-12-01",
     seoTitle: content.seoTitle ?? content.title,
     image: content.image ?? defaults.image,
     relatedServices: content.relatedServices ?? defaults.services,

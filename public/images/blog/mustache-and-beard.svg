@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="274" viewBox="0 0 720 274" role="img" aria-labelledby="title desc">
+  <title id="title">Three ways to balance a mustache and beard</title>
+  <desc id="desc">From left to right, a small mustache above a full beard, a mustache blending into the beard at the corners of the mouth, and a heavier mustache worn over stubble.</desc>
+  <defs>
+    <path id="jaw" d="M18 22 Q19 91 41 125 Q67 159 93 161 Q119 159 145 125 Q167 91 168 22"/>
+    <path id="beard" d="M18 32 Q28 67 56 79 Q48 92 55 107 Q63 121 78 117 Q93 110 108 117 Q123 121 131 107 Q138 92 130 79 Q158 67 168 32 Q166 93 145 125 Q119 159 93 161 Q67 159 41 125 Q20 92 18 32Z"/>
+    <path id="stache" d="M93 68 Q83 59 75 67 Q65 75 54 83 Q65 88 77 82 Q86 78 93 79 Q100 78 109 82 Q121 88 132 83 Q121 75 111 67 Q103 59 93 68Z"/>
+    <g id="features" fill="none" stroke="#5b5046" stroke-width="2.5" stroke-linecap="round">
+      <path d="M82 45 Q74 51 81 55 M88 56 Q93 60 98 56 M105 55 Q112 51 104 45"/>
+      <path d="M71 92 Q80 94 89 92 Q93 90 97 92 Q106 94 115 92 M84 99 Q93 103 102 99"/>
+    </g>
+    <pattern id="stubble" width="9" height="9" patternUnits="userSpaceOnUse">
+      <path d="m2 5 1-2m4 6 1-2" fill="none" stroke="#554d46" stroke-width="1.8" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="274" fill="#faf8f3"/>
+  <path d="M240 28v215m240-215v215" stroke="#dad4c9"/>
+  <g transform="translate(27 17)">
+    <use href="#jaw" fill="#e7d8c4" stroke="#64594c" stroke-width="2"/>
+    <use href="#beard" fill="#443f39"/>
+    <use href="#features"/>
+    <use href="#stache" transform="translate(13 19) scale(.86 .75)" fill="#655c52"/>
+  </g>
+  <g transform="translate(267 17)">
+    <use href="#jaw" fill="#e7d8c4" stroke="#64594c" stroke-width="2"/>
+    <use href="#beard" fill="#49433c"/>
+    <path d="M58 77 Q55 86 51 88l3 9q6-5 10-16m64-4q3 9 7 11l-3 9q-6-5-10-16" fill="#49433c"/>
+    <use href="#features"/>
+    <use href="#stache" fill="#49433c"/>
+  </g>
+  <g transform="translate(507 17)">
+    <use href="#jaw" fill="#e7d8c4" stroke="#64594c" stroke-width="2"/>
+    <use href="#beard" fill="url(#stubble)"/>
+    <use href="#features"/>
+    <use href="#stache" transform="translate(-28 -8) scale(1.3 1.12)" fill="#39352f"/>
+  </g>
+  <g fill="#302c27" font-family="Georgia, serif" font-size="28" text-anchor="middle">
+    <text x="120" y="223">Shorter</text>
+    <text x="360" y="223">Blended</text>
+    <text x="600" y="223">Longer</text>
+  </g>
+</svg>

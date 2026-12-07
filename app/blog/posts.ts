@@ -2,8 +2,18 @@ import type { ServiceSlug } from "../site-data";
 import { beardGuides } from "./beard-guides";
 import { colorTreatmentGuides } from "./color-treatment-guides";
 import { cutGuides } from "./cut-guides";
+import { fieldGuides } from "./field-guides";
 import type { GuideTopic } from "./guide";
+import { guardDiagram, necklineDiagram } from "./images";
 import { waxNailGuides } from "./wax-nail-guides";
+
+export type GuideImage = {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  credit?: { label: string; href: string };
+};
 
 export type BlogPost = {
   topic: GuideTopic;
@@ -12,12 +22,15 @@ export type BlogPost = {
   seoTitle: string;
   description: string;
   published: string;
-  image: { src: string; alt: string; width?: number; height?: number };
+  updated?: string;
+  image: GuideImage;
   intro: string;
   sections: readonly {
     heading: string;
     paragraphs: readonly string[];
     bullets?: readonly string[];
+    image?: GuideImage & { width: number; height: number; caption: string };
+    link?: { label: string; href: string };
   }[];
   relatedServices: readonly ServiceSlug[];
 };
@@ -28,7 +41,12 @@ export function formatPostDate(date: string) {
   return postDateFormat.format(new Date(date));
 }
 
+export function postImagePaths(post: BlogPost) {
+  return [post.image.src, ...post.sections.flatMap(({ image }) => image ? [image.src] : [])];
+}
+
 export const posts: readonly BlogPost[] = [
+  ...fieldGuides,
   ...cutGuides,
   ...beardGuides,
   ...colorTreatmentGuides,
@@ -76,17 +94,18 @@ export const posts: readonly BlogPost[] = [
     title: "Hair Clipper Guard Sizes: What Do the Numbers Mean?",
     seoTitle: "Hair Clipper Guard Sizes and Haircut Lengths",
     description:
-      "See common clipper guard lengths from a #1 to a #4 and learn why the guard, lever setting, and direction can change how short a haircut looks.",
+      "Compare #1 through #8 hair clipper guards in millimeters and inches, from a close 3 mm cut to a full inch. Learn what to ask for beyond the number.",
     published: "2026-12-01",
+    updated: "2026-12-07",
     image: {
       src: "/images/haircut.webp",
       alt: "Barber using clippers at the back of a client's haircut",
     },
     intro:
-      "On many standard clipper sets, a #1 leaves about 1/8 inch and a #4 about 1/2 inch. The guard number describes a nominal length, not a haircut. It doesn't say where the clipper work stops, how the barber blends into the top, or how much scalp will show.",
+      "On many US clipper sets, a #1 leaves about 3 mm, a #4 about 13 mm, and a #8 about 25 mm, or one inch. The number tells you the length of the guide, not where the clipper work stops, how the sides blend into the top, or how much scalp will show.",
     sections: [
       {
-        heading: "Common clipper guard lengths",
+        heading: "Clipper guard sizes in millimeters and inches",
         paragraphs: [
           "These are typical guide lengths, not exact measurements after a cut. Check the guard itself when comparing clippers from different brands.",
         ],
@@ -95,7 +114,12 @@ export const posts: readonly BlogPost[] = [
           "#2: about 1/4 inch (6 mm).",
           "#3: about 3/8 inch (10 mm).",
           "#4: about 1/2 inch (13 mm).",
+          "#5: about 5/8 inch (16 mm).",
+          "#6: about 3/4 inch (19 mm).",
+          "#7: about 7/8 inch (22 mm).",
+          "#8: about 1 inch (25 mm).",
         ],
+        image: { ...guardDiagram, caption: "The bars compare lengths, not how much scalp will show. Use the millimeter marking on your own guard if it differs from the chart." },
       },
       {
         heading: "Why the same guard can look different",
@@ -121,6 +145,7 @@ export const posts: readonly BlogPost[] = [
     description:
       "Keep your beard neckline tidy without cutting it too high. Learn how to follow your existing line and preserve fullness under the jaw.",
     published: "2026-12-01",
+    updated: "2026-12-07",
     image: {
       src: "/images/beard.webp",
       alt: "Barber defining the edge of a client's beard",
@@ -134,6 +159,8 @@ export const posts: readonly BlogPost[] = [
           "Comb dry beard hair into its usual position and look at it in good light. Check the line from both sides with a second mirror or a phone camera. A neckline can seem lower when you tip your head back, so bring your chin back to its normal position before deciding what needs to come off.",
           "If the old edge has completely grown in, don't guess by following the jawbone. The right curve depends on your beard length and the shape you want. For a fuller beard, leaving more hair under the jaw usually gives the chin a stronger outline.",
         ],
+        image: { ...necklineDiagram, caption: "If the line has crept up, leave the dotted strip alone while it grows back. Tidying below the line is different from raising it." },
+        link: { href: "/blog/beard-neckline-trimmed-too-high", label: "How to grow back a neckline that's already too high" },
       },
       {
         heading: "Work from below the line",

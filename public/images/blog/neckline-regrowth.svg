@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="420" viewBox="0 0 720 420" role="img" aria-labelledby="title desc">
+  <title id="title">Where to let a high beard neckline grow back</title>
+  <desc id="desc">Side view of a chin and neck. A stippled strip of new growth sits just below the dark beard, between the old high edge and an example lower neckline.</desc>
+  <defs>
+    <pattern id="stubble" patternUnits="userSpaceOnUse" width="10" height="10">
+      <path d="m2 5 1-2m5 6 1-2" stroke="#655b4f" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <rect width="720" height="420" fill="#faf8f3"/>
+  <path d="M70 49H300Q302 79 318 93L342 113Q350 122 336 128L317 132Q312 140 324 149Q325 154 316 158Q320 164 312 170Q308 177 313 184Q321 200 306 210Q290 222 245 235Q218 245 214 278Q212 319 239 365H81Q111 316 105 279Q102 251 80 234Q56 216 48 182Q31 108 70 49Z" fill="#e7d8c4" stroke="#62594f" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M108 104Q126 92 135 107Q145 123 127 149Q120 158 113 151Q102 143 102 125Q101 111 108 104Zm3 21q12-18 16 0l-7 12" fill="none" stroke="#897a67" stroke-width="3" stroke-linecap="round"/>
+  <path d="M317 155q-10 2-19 1" fill="none" stroke="#62594f" stroke-width="3" stroke-linecap="round"/>
+  <path d="M134 96Q149 130 202 148Q244 161 277 165Q284 181 297 183L312 178Q309 185 315 193Q322 208 301 215Q281 225 245 236Q214 246 195 246Q166 238 148 213Q128 185 120 153Q135 134 134 96Z" fill="#443f39"/>
+  <path d="M120 153Q128 185 148 213Q166 238 195 246Q214 246 245 236Q222 250 216 269Q197 277 179 274Q144 262 126 231Q114 211 111 188Z" fill="url(#stubble)"/>
+  <path d="M111 188Q114 211 126 231Q144 262 179 274Q197 277 216 269" fill="none" stroke="#534b42" stroke-width="3"/>
+  <g fill="none" stroke="#776e61" stroke-width="2.5" stroke-linejoin="round">
+    <path d="m247 216 115-55h20"/><path d="m193 257 175-7h14"/><path d="m181 274 166 63h35"/>
+  </g>
+  <g fill="#302c27" font-family="Georgia, serif" font-size="29">
+    <text x="399" y="168">Existing beard</text>
+    <text x="399" y="258">Let this strip fill in</text>
+    <text x="399" y="345">Lower edge</text>
+  </g>
+</svg>
