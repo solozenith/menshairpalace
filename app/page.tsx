@@ -5,7 +5,7 @@ import { JsonLd } from "./json-ld";
 import { LocationSection } from "./location-section";
 import { homeSchema, pageMetadata } from "./seo";
 import { ServicesSection } from "./services-section";
-import { shop, shopPhoneNumbers } from "./site-data";
+import { shop, shopPhoneNumbers, stylistsLink } from "./site-data";
 import { AppointmentLink } from "./site-links";
 
 export const metadata = pageMetadata({
@@ -30,6 +30,16 @@ function Hero() {
           </a>
           <Link className="button button--large button--outline-on-dark hero-services" href="/services">View Services</Link>
         </div>
+        <Link className="hero-stylists" href={stylistsLink.href}>
+          <span className="hero-portraits" aria-hidden="true">
+            {["left", "center", "right"].map((position) => (
+              <span key={position}>
+                <Image src="/images/stylists/team-portrait.jpeg" width={150} height={100} alt="" />
+              </span>
+            ))}
+          </span>
+          Meet Our Stylists <Icon name="arrow" size={18} />
+        </Link>
       </div>
       <p className="hero-caption">Camp Hill&apos;s Premier Barbershop</p>
     </section>

@@ -30,12 +30,14 @@ export const shopPhoneText = shopPhoneNumbers.map(({ purpose, number }) => `For 
 
 export const contactLink = { label: "Contact", href: "/contact" };
 export const locationLink = { label: "Location", href: "/location" };
+export const stylistsLink = { label: "Our Stylists", href: "/stylists" };
 export const privacyLink = { label: "Privacy Policy", href: "/privacy-policy" };
 export const termsLink = { label: "Terms of Service", href: "/terms-of-service" };
 export const legalLinks = [privacyLink, termsLink];
 
 export const siteLinks = [
   { label: "Services", href: "/services" },
+  stylistsLink,
   locationLink,
   { label: "Blog", href: "/blog" },
   contactLink,

@@ -1,4 +1,7 @@
 const shapes = {
+  arrow: <path d="M2 12h19m-7-7 7 7-7 7" strokeWidth={1.6} />,
+  pause: <path d="M8 5v14M16 5v14" strokeWidth={3} />,
+  play: <path d="M6 4v16l14-8z" fill="currentColor" />,
   chevron: <path d="m9 18 6-6-6-6" />,
   star: <path fill="currentColor" stroke="none" d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1L12 2Z" />,
   clock: <><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></>,

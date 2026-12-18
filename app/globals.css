@@ -60,7 +60,7 @@ img, svg { display: block; }
 }
 .header-row { display: flex; align-items: center; justify-content: space-between; }
 .nav-links, .header-row .nav-book { display: none; }
-.nav-links { align-items: center; gap: 32px; }
+.nav-links { align-items: center; gap: clamp(12px, 10vw - 68px, 32px); }
 .nav-link {
   border: 1px solid rgb(255 255 255 / 50%);
   background: rgb(0 0 0 / 20%);
@@ -150,7 +150,7 @@ img, svg { display: block; }
   display: grid;
   place-items: center;
   min-height: 100svh;
-  padding-inline: var(--gutter);
+  padding: 96px var(--gutter);
   background: #222;
   color: #fff;
 }
@@ -195,6 +195,31 @@ img, svg { display: block; }
   line-height: 28px;
 }
 .hero-services { backdrop-filter: blur(4px); }
+.hero-stylists {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(20px, 4vw, 36px);
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: 500;
+  text-shadow: 0 1px 4px #000;
+}
+.hero-stylists svg { transition: translate 200ms; }
+.hero-stylists:hover svg { translate: 4px; }
+.hero-portraits { display: flex; }
+.hero-portraits span {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.hero-portraits span + span { margin-left: -12px; }
+/* Three face crops from a single small group photo. */
+.hero-portraits img { position: absolute; width: 340%; height: auto; left: -36%; top: -35%; }
+.hero-portraits span:nth-child(2) img { left: -144%; top: -21%; }
+.hero-portraits span:last-child img { left: -223%; }
 .hero-caption {
   position: absolute;
   inset: auto 32px 32px auto;
@@ -447,10 +472,6 @@ img, svg { display: block; }
 @media (max-width: 374px) {
   .hero h1 { padding-inline: 12px; font-size: 52px; }
   .button--large { padding-inline: 20px; }
-}
-
-@media (max-height: 640px) {
-  .hero { padding-block: 104px 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
