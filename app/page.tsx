@@ -20,7 +20,7 @@ function Hero() {
       <Image className="hero-photo" src="/images/storefront.webp" alt="" fill preload quality={85}
         sizes="(max-aspect-ratio: 4/3) 134vh, 100vw" />
       <div className="hero-content">
-        <div className="hero-badge"><Icon name="sparkles" size={12} /> 15+ Years of Excellence</div>
+        <div className="hero-badge">15+ Years of Excellence</div>
         <h1 id="hero-title">Elevate Your Look</h1>
         <p>Premium grooming experiences tailored exclusively for men. Sharp fades, clean shaves, and bold new looks await.</p>
         <div className="button-row">
@@ -30,6 +30,8 @@ function Hero() {
           </a>
           <Link className="button button--large button--outline-on-dark hero-services" href="/services">View Services</Link>
         </div>
+      </div>
+      <div className="hero-links">
         <Link className="hero-stylists" href={stylistsLink.href}>
           <span className="hero-portraits" aria-hidden="true">
             {["left", "center", "right"].map((position) => (
@@ -40,6 +42,10 @@ function Hero() {
           </span>
           Meet Our Stylists <Icon name="arrow" size={18} />
         </Link>
+        <a className="hero-booking" href={shop.phones.bookings.href}>
+          Call us for booking
+          <span><Icon name="phone" /> {shop.phones.bookings.number}</span>
+        </a>
       </div>
       <p className="hero-caption">Camp Hill&apos;s Premier Barbershop</p>
     </section>
