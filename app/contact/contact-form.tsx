@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { resumeAccept, resumeFileError, resumeSizeError } from "../careers/resume";
-import { legalLinks, privacyLink, shop, shopPhoneText } from "../site-data";
+import { legalLinks, shop, shopPhoneText } from "../site-data";
 import { smsConsentText } from "../sms";
 
 type ContactState =
@@ -117,9 +117,7 @@ export function ContactForm({ submission, jobSlug }: ContactFormProps) {
                 value={message} onChange={(event) => setMessage(event.target.value)} />
             </div>
           )}
-          {application ? (
-            <small>Sent to the shop by email. <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link></small>
-          ) : (
+          {!application && (
             <div className="sms-consent">
               <div className="sms-option">
                 <input id="sms-opt-in" name="smsOptIn" type="checkbox" value="yes" checked={smsOptIn}
