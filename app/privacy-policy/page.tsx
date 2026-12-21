@@ -40,6 +40,7 @@ export default function PrivacyPolicyPage() {
             </section>
             <section>
               <h2>Service providers and external sites</h2>
+              <p>We use Cloudflare Turnstile to protect our contact and job application forms from spam. Cloudflare processes browser and device information to check for automated submissions. See <a className="text-link" href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare&apos;s Turnstile Privacy Policy</a>.</p>
               <p>Service providers may process information on our behalf to host the site, receive inquiries, or support appointments. We link to BookedBy for scheduling and use Google Maps to show our location. Those services handle information you provide to them or that they collect when you use them under their own privacy policies.</p>
             </section>
             <section>

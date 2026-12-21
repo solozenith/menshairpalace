@@ -1,6 +1,7 @@
 import { fileTypeFromBuffer } from "file-type";
 import { getJob, jobPath } from "../../careers/jobs";
 import { maxResumeBytes, resumeFileError, resumeFormat, resumeSizeError, resumeTypeError } from "../../careers/resume";
+import { verifyTurnstile } from "../../contact/turnstile";
 import { careersLink, contactLink, shop, shopPhoneText } from "../../site-data";
 import { smsConsentText } from "../../sms";
 
@@ -112,6 +113,12 @@ export async function POST(request: Request) {
     !/^[2-9]\d{2}[2-9]\d{6}$/.test(nationalNumber) || (phone.startsWith("+") && !hasCountryCode))) {
     return fail("Enter a 10-digit U.S. phone number, with or without the +1 country code.");
   }
+
+  const verification = await verifyTurnstile(formData, application ? "application" : "contact");
+  if (verification === "unavailable") {
+    return fail(`Verification is temporarily unavailable. Please try again later or ${callUs}`, 503);
+  }
+  if (verification !== "verified") return fail("Please complete the security check again and resubmit.");
 
   let attachments: { filename: string; type: string; content: string }[] | undefined;
   if (job) {

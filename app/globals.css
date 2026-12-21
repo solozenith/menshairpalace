@@ -397,6 +397,7 @@ img, svg { display: block; }
 .sms-option input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--dark); }
 .sms-option :is(input, label) { cursor: pointer; }
 .contact-policy-links { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; }
+.contact-verification { min-width: 0; min-height: 65px; }
 .contact-fields button { justify-self: start; }
 .contact-fields button:disabled { opacity: .65; cursor: wait; }
 .contact-error { color: #a21d1d; white-space: pre-wrap; tab-size: 4; }

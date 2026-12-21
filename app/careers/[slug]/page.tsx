@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactForm } from "../../contact/contact-form";
+import { getTurnstileConfig } from "../../contact/turnstile";
 import { Icon } from "../../icons";
 import { pageMetadata } from "../../seo";
 import { careersLink, shop, stylistsLink } from "../../site-data";
@@ -84,7 +85,8 @@ export default async function JobPage({ params, searchParams }: Props) {
           <p>Ready to join our team? <a className="text-link" href="#apply">Submit your resume</a> or call our front desk at <a className="text-link" href={frontDesk.href}>{frontDesk.number}</a> to schedule a quick chat and salon walkthrough.</p>
         </div>
         <div className={styles.application} id="apply" tabIndex={-1}>
-          <ContactForm jobSlug={job.slug} key={`${job.slug}:${submission}`} submission={submission} />
+          <ContactForm jobSlug={job.slug} key={`${job.slug}:${submission}`} submission={submission}
+            siteKey={getTurnstileConfig()?.siteKey} />
         </div>
         <p className={styles.equalOpportunity}>{shop.name} is an equal opportunity employer. All qualified applicants will receive consideration for employment without regard to race, color, religion, sex, sexual orientation, gender identity, national origin, age, disability, or veteran status.</p>
       </div>

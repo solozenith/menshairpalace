@@ -1,7 +1,8 @@
 "use client";
 
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { resumeAccept, resumeFileError, resumeSizeError } from "../careers/resume";
 import { legalLinks, shop, shopPhoneText } from "../site-data";
 import { smsConsentText } from "../sms";
@@ -21,9 +22,10 @@ function revealFeedback(notice: HTMLParagraphElement | null) {
 type ContactFormProps = {
   submission?: string | string[];
   jobSlug?: string;
+  siteKey: string | undefined;
 };
 
-export function ContactForm({ submission, jobSlug }: ContactFormProps) {
+export function ContactForm({ submission, jobSlug, siteKey }: ContactFormProps) {
   const application = jobSlug !== undefined;
   const action = application ? `/api/contact?form=application&job=${encodeURIComponent(jobSlug)}` : "/api/contact";
   const submissionError = application
@@ -40,34 +42,51 @@ export function ContactForm({ submission, jobSlug }: ContactFormProps) {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [smsOptIn, setSmsOptIn] = useState(false);
+  const turnstile = useRef<TurnstileInstance>(null);
+  const widgetContainer = useRef<HTMLDivElement>(null);
+  const [widgetSize, setWidgetSize] = useState<"compact" | "flexible">();
+  const [verification, setVerification] = useState<"waiting" | "verified" | "error">("waiting");
+
+  useEffect(() => {
+    const container = widgetContainer.current;
+    if (!container) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setWidgetSize(entry.contentRect.width < 300 ? "compact" : "flexible");
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || verification !== "verified") return;
 
     const form = event.currentTarget;
     const body = new FormData(form);
     setPending(true);
     setState({ status: "idle" });
+    let result: ContactState;
     try {
       const response = await fetch(form.action, {
         method: "POST",
         headers: { Accept: "application/json" },
         body,
       });
-      if (application && response.status === 413) {
-        setState({ status: "error", message: resumeSizeError });
-        return;
-      }
-      const result: ContactState = await response.json();
+      result = application && response.status === 413
+        ? { status: "error", message: resumeSizeError }
+        : await response.json();
       if (response.ok ? result.status !== "success" : result.status !== "error") {
         throw new Error("Unexpected contact response");
       }
-      setState(result);
     } catch {
-      setState({ status: "error", message: submissionError });
-    } finally {
-      setPending(false);
+      result = { status: "error", message: submissionError };
+    }
+    setState(result);
+    setPending(false);
+    if (result.status === "error") {
+      // The server may already have redeemed the single-use token.
+      setVerification("waiting");
+      turnstile.current?.reset();
     }
   }
 
@@ -130,8 +149,26 @@ export function ContactForm({ submission, jobSlug }: ContactFormProps) {
               </div>
             </div>
           )}
+          <div ref={widgetContainer} className="contact-verification">
+            {siteKey && widgetSize && (
+              <Turnstile ref={turnstile} siteKey={siteKey}
+                options={{ action: application ? "application" : "contact", size: widgetSize, theme: "light" }}
+                onWidgetLoad={() => setVerification("waiting")}
+                onSuccess={() => setVerification("verified")}
+                onExpire={() => setVerification("waiting")}
+                onTimeout={() => setVerification("waiting")}
+                onError={() => setVerification("error")}
+                onUnsupported={() => setVerification("error")}
+                scriptOptions={{ onError: () => setVerification("error") }} />
+            )}
+            {!siteKey || verification === "error" ? (
+              <p className="contact-error" role="alert">The security check is unavailable. Please try again later or call <a className="text-link" href={shop.phones.frontDesk.href}>{shop.phones.frontDesk.number}</a>.</p>
+            ) : <noscript>Enable JavaScript to complete the security check.</noscript>}
+          </div>
           {state.status === "error" && <p ref={revealFeedback} className="contact-error" role="alert">{state.message}</p>}
-          <button type="submit" className="button button--dark">{pending ? "Sending..." : application ? "Submit application" : "Submit"}</button>
+          <button type="submit" className="button button--dark" disabled={pending || verification !== "verified"}>
+            {pending ? "Sending..." : application ? "Submit application" : "Submit"}
+          </button>
         </fieldset>
       )}
       <div role="status">

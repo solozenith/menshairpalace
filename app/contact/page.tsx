@@ -6,6 +6,7 @@ import { ShopMap } from "../shop-map";
 import { contactLink, locationLink, shop } from "../site-data";
 import { AppointmentLink, ShopPhoneLinks } from "../site-links";
 import { ContactForm } from "./contact-form";
+import { getTurnstileConfig } from "./turnstile";
 
 export const metadata = pageMetadata({
   title: contactLink.label,
@@ -25,7 +26,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <p className="page-deck">Send {shop.name} a question or get in touch with the shop.</p>
         </header>
         <div className="contact-layout">
-          <ContactForm key={typeof submission === "string" ? submission : undefined} submission={submission} />
+          <ContactForm key={typeof submission === "string" ? submission : undefined} submission={submission}
+            siteKey={getTurnstileConfig()?.siteKey} />
           <aside className="card contact-details" aria-labelledby="contact-details-heading">
             <h2 id="contact-details-heading">Call or visit the shop</h2>
             <ShopPhoneLinks />
