@@ -1,4 +1,7 @@
-import { contactLink, shop, shopPhoneText } from "../../site-data";
+import { fileTypeFromBuffer } from "file-type";
+import { getJob, jobPath } from "../../careers/jobs";
+import { maxResumeBytes, resumeFileError, resumeSizeError, resumeTypeError } from "../../careers/resume";
+import { careersLink, contactLink, shop, shopPhoneText } from "../../site-data";
 import { smsConsentText } from "../../sms";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -8,13 +11,18 @@ let notificationsInWindow = 0;
 type ContactResult = { status: "success" } | { status: "error"; message: string };
 
 export async function POST(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const application = searchParams.get("form") === "application";
+  const job = application ? getJob(searchParams.get("job") ?? "") : undefined;
+  const page = application ? careersLink : contactLink;
+  const callUs = application ? `call ${shop.phones.frontDesk.number}.` : `call us:\n\n${shopPhoneText}`;
   const respond = (result: ContactResult, status = 200) => {
     const headers = { "Cache-Control": "no-store", Vary: "Accept" };
     if (request.headers.get("accept")?.includes("text/html")) {
       const submission = result.status === "success" ? "sent" : "error";
       return new Response(null, {
         status: 303,
-        headers: { ...headers, Location: `${contactLink.href}?submission=${submission}` },
+        headers: { ...headers, Location: job ? `${jobPath(job)}?submission=${submission}#apply` : `${page.href}?submission=${submission}` },
       });
     }
     return Response.json(result, { status, headers });
@@ -27,23 +35,28 @@ export async function POST(request: Request) {
     request.headers.get("host"))?.toLowerCase();
   if (request.headers.get("sec-fetch-site") === "cross-site" ||
     (origin !== null && (!host || !URL.canParse(origin) || new URL(origin).host !== host))) {
-    return fail("Submit the form from the contact page.", 403);
+    return fail(`Submit the form from the ${page.label.toLowerCase()} page.`, 403);
   }
+  if (application && !job) return fail("Select an open position on the careers page before applying.");
 
   const contentType = request.headers.get("content-type") ?? "";
   const mediaType = contentType.split(";", 1)[0].trim().toLowerCase();
   if (mediaType !== "multipart/form-data" && mediaType !== "application/x-www-form-urlencoded") {
-    return fail("Submit the contact form as form data.", 415);
+    return fail("Submit the form as form data.", 415);
   }
   if (!request.body) return fail("The form submission was empty.");
 
   // Cap the streamed body before parsing, even when Content-Length is absent.
+  const canUpload = application && mediaType === "multipart/form-data";
+  const maxBodyBytes = 64 * 1024 + (canUpload ? maxResumeBytes : 0);
+  const tooLarge = () => fail(canUpload ? resumeSizeError : "The form submission is too large.", 413);
+  if (Number(request.headers.get("content-length")) > maxBodyBytes) return tooLarge();
   let bytes = 0;
   let oversized = false;
   const body = request.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       bytes += chunk.byteLength;
-      if (bytes > 64 * 1024) {
+      if (bytes > maxBodyBytes) {
         oversized = true;
         controller.error(new Error("Contact form body is too large"));
       } else {
@@ -55,13 +68,13 @@ export async function POST(request: Request) {
   try {
     formData = await new Response(body, { headers: { "Content-Type": contentType } }).formData();
   } catch {
-    return oversized ? fail("The form submission is too large.", 413) : fail("We couldn't read the form submission.");
+    return oversized ? tooLarge() : fail("We couldn't read the form submission.");
   }
 
   // The honeypot must be present exactly once and left empty.
   const reference = formData.getAll("contactReference");
   if (reference.length !== 1 || reference[0] !== "") {
-    return fail(`We couldn't submit the form. Refresh the page and try again, or call us:\n\n${shopPhoneText}`);
+    return fail(`We couldn't submit the form. Refresh the page and try again, or ${callUs}`);
   }
 
   const readField = (key: string) => {
@@ -72,9 +85,12 @@ export async function POST(request: Request) {
   const name = readField("name");
   const email = readField("email");
   const phone = readField("phone");
-  const message = readField("message");
+  for (const [field, value] of formData) {
+    if (typeof value !== "string" && (!job || field !== "resume")) return fail("Unexpected file upload.");
+  }
+  const message = readField("message").replaceAll("\r\n", "\n");
   const consent = formData.getAll("smsOptIn");
-  const optedIn = consent.length === 1 && consent[0] === "yes";
+  const optedIn = !application && consent.length === 1 && consent[0] === "yes";
 
   if (!name || name.length > 100) {
     return fail("Enter your full name (up to 100 characters).");
@@ -82,7 +98,7 @@ export async function POST(request: Request) {
   if (email.length > 254 || !emailPattern.test(email)) {
     return fail("Enter a valid email address.");
   }
-  if (message.length > 2000) {
+  if (!application && message.length > 2000) {
     return fail("Keep your message to 2,000 characters or fewer.");
   }
   if (optedIn && !phone) {
@@ -97,31 +113,56 @@ export async function POST(request: Request) {
     return fail("Enter a 10-digit U.S. phone number, with or without the +1 country code.");
   }
 
-  const sendSms = process.env.FORM_SEND_SMS?.trim().toLowerCase() === "true";
+  let attachments: { filename: string; type: string; content: string }[] | undefined;
+  if (job) {
+    const resumes = formData.getAll("resume");
+    const file = resumes[0];
+    if (resumes.length !== 1 || !(file instanceof File)) return fail("Attach one PDF or DOCX resume.");
+    const error = resumeFileError(file);
+    if (error) return fail(error, file.size > maxResumeBytes ? 413 : 400);
+
+    const content = Buffer.from(await file.arrayBuffer());
+    const type = await fileTypeFromBuffer(content, { maxBufferSize: maxResumeBytes }).catch(() => undefined);
+    if (!type || !["pdf", "docx"].includes(type.ext) || !file.name.toLowerCase().endsWith(`.${type.ext}`)) {
+      return fail(resumeTypeError);
+    }
+    attachments = [{ filename: `Resume.${type.ext}`, type: type.mime, content: content.toString("base64") }];
+  }
+
+  const sendSms = !application && process.env.FORM_SEND_SMS?.trim().toLowerCase() === "true";
   const sendEmail = process.env.FORM_SEND_EMAIL?.trim().toLowerCase() === "true";
   const receiverPhone = process.env.FORM_RECEIVER_PHONE?.trim() ?? "";
   const receiverEmail = process.env.FORM_RECEIVER_EMAIL?.trim() ?? "";
+  const from = job ? process.env.RESUME_FROM_EMAIL?.trim() || undefined : undefined;
   const apiKey = process.env.ZUDSA_API_KEY?.trim();
   const apiUrl = process.env.ZUDSA_API_URL?.trim() || "https://zudsa.com/api/v1/messages/send";
   const url = URL.canParse(apiUrl) ? new URL(apiUrl) : null;
-  const deliveryError = `We couldn't send your submission. Please try again or call us:\n\n${shopPhoneText}`;
+  const deliveryError = `We couldn't send your submission. Please try again or ${callUs}`;
   if ((!sendSms && !sendEmail) || !apiKey || !url || url.protocol !== "https:" || url.username || url.password ||
     (sendSms && !/^\+[1-9]\d{7,14}$/.test(receiverPhone)) ||
+    (from && (from.length > 254 || !emailPattern.test(from))) ||
     (sendEmail && (receiverEmail.length > 254 || !emailPattern.test(receiverEmail)))) {
-    console.error("Contact notifications require an enabled channel, a valid owner recipient for each enabled channel, and Zudsa credentials.");
+    console.error("Check the form notification channels, sender, owner recipients, and Zudsa credentials.");
     return fail(deliveryError, 503);
   }
 
-  const details = [
-    optedIn
-      ? `SMS alerts: Opted in via the ${contactLink.href} checkbox at ${new Date().toISOString()}`
-      : "SMS alerts: No consent given on this submission",
+  const sender = [
     `Name: ${name}`,
     `Email: ${email}`,
     `Phone: ${phone ? `+1${nationalNumber}` : "Not provided"}`,
+  ].join("\n");
+  const details = job ? [
+    `Position: ${job.title} (${job.location})`,
+    sender,
+    "\nResume attached.",
+  ].join("\n") : [
+    optedIn
+      ? `SMS alerts: Opted in via the ${contactLink.href} checkbox at ${new Date().toISOString()}`
+      : "SMS alerts: No consent given on this submission",
+    sender,
     `Message: ${message || "Not provided"}`,
   ].join("\n");
-  const subject = `New ${shop.name} contact submission`;
+  const subject = job ? `${job.title} application | ${shop.name}` : `New ${shop.name} contact submission`;
   const textBody = optedIn ? `SMS consent disclosure: ${smsConsentText}\n\n${details}` : details;
   const messages = [
     sendSms ? {
@@ -131,14 +172,16 @@ export async function POST(request: Request) {
     } : null,
     sendEmail ? {
       channel: "email",
+      from,
       subject,
       textBody,
-      htmlBody: `<div>${textBody
+      htmlBody: job ? undefined : `<div>${textBody
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replace(/\r\n?|\n/g, "<br>")}</div>`,
       recipients: [{ email: receiverEmail }],
+      attachments,
     } : null,
   ].filter((payload) => payload !== null);
 
@@ -148,7 +191,7 @@ export async function POST(request: Request) {
     notificationsInWindow = 0;
   }
   if (notificationsInWindow + messages.length > 20) {
-    return fail(`We're receiving too many submissions right now. Please wait a minute or call us:\n\n${shopPhoneText}`, 429);
+    return fail(`We're receiving too many submissions right now. Please wait a minute or ${callUs}`, 429);
   }
   notificationsInWindow += messages.length;
 
@@ -160,7 +203,7 @@ export async function POST(request: Request) {
         body: JSON.stringify(payload),
         cache: "no-store",
         redirect: "error",
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(attachments ? 30000 : 8000),
       });
       if (response.ok) return true;
       console.error(`Zudsa ${payload.channel} owner notification rejected (HTTP ${response.status}).`);

@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { legalLinks, shopPhoneText } from "../site-data";
+import { resumeFileError, resumeSizeError } from "../careers/resume";
+import { legalLinks, privacyLink, shop, shopPhoneText } from "../site-data";
 import { smsConsentText } from "../sms";
 
 type ContactState =
@@ -10,9 +11,24 @@ type ContactState =
   | { status: "success" }
   | { status: "error"; message: string };
 
-const submissionError = `We couldn't submit the form. Please check your details and try again, or call us:\n\n${shopPhoneText}`;
+function revealFeedback(notice: HTMLParagraphElement | null) {
+  if (!notice) return;
+  // A long form can collapse above the fixed header after submission.
+  const { top, bottom } = notice.getBoundingClientRect();
+  if (top < 100 || bottom > window.innerHeight - 80) notice.scrollIntoView({ block: "center" });
+}
 
-export function ContactForm({ submission }: { submission?: string | string[] }) {
+type ContactFormProps = {
+  submission?: string | string[];
+  jobSlug?: string;
+};
+
+export function ContactForm({ submission, jobSlug }: ContactFormProps) {
+  const application = jobSlug !== undefined;
+  const action = application ? `/api/contact?form=application&job=${encodeURIComponent(jobSlug)}` : "/api/contact";
+  const submissionError = application
+    ? `We couldn't submit your application. Please try again or call ${shop.phones.frontDesk.number}.`
+    : `We couldn't submit the form. Please check your details and try again, or call us:\n\n${shopPhoneText}`;
   const [state, setState] = useState<ContactState>(() => {
     if (submission === "sent") return { status: "success" };
     if (submission === "error") return { status: "error", message: submissionError };
@@ -39,6 +55,10 @@ export function ContactForm({ submission }: { submission?: string | string[] }) 
         headers: { Accept: "application/json" },
         body,
       });
+      if (application && response.status === 413) {
+        setState({ status: "error", message: resumeSizeError });
+        return;
+      }
       const result: ContactState = await response.json();
       if (response.ok ? result.status !== "success" : result.status !== "error") {
         throw new Error("Unexpected contact response");
@@ -52,8 +72,9 @@ export function ContactForm({ submission }: { submission?: string | string[] }) 
   }
 
   return (
-    <form className="card contact-form" action="/api/contact" method="post" onSubmit={handleSubmit} aria-labelledby="contact-form-heading">
-      <h2 id="contact-form-heading">Send us a message</h2>
+    <form className="card contact-form" action={action} method="post" encType={application ? "multipart/form-data" : undefined}
+      onSubmit={handleSubmit} aria-labelledby="contact-form-heading">
+      <h2 id="contact-form-heading">{application ? "Apply for this role" : "Send us a message"}</h2>
       {state.status !== "success" && (
         <fieldset className="contact-fields" disabled={pending}>
           <div hidden>
@@ -77,28 +98,46 @@ export function ContactForm({ submission }: { submission?: string | string[] }) 
             <input id="contact-phone-number" name="phone" type="tel" autoComplete="tel" maxLength={32}
               required={smsOptIn} value={phone} onChange={(event) => setPhone(event.target.value)} />
           </div>
-          <div className="contact-field">
-            <label htmlFor="contact-message">Message <span>(optional)</span></label>
-            <textarea id="contact-message" name="message" rows={4} maxLength={2000}
-              value={message} onChange={(event) => setMessage(event.target.value)} />
-          </div>
-          <div className="sms-consent">
-            <div className="sms-option">
-              <input id="sms-opt-in" name="smsOptIn" type="checkbox" value="yes" checked={smsOptIn}
-                onChange={(event) => setSmsOptIn(event.target.checked)} aria-describedby="sms-disclosure" />
-              <label htmlFor="sms-opt-in">Would you like SMS alerts? <span>(optional)</span></label>
+          {application ? (
+            <div className="contact-field">
+              <label htmlFor="resume-file">Attach resume</label>
+              <input id="resume-file" type="file" name="resume" required aria-describedby="resume-hint"
+                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                onChange={({ currentTarget }) => {
+                  const file = currentTarget.files?.[0];
+                  currentTarget.setCustomValidity(file ? resumeFileError(file) : "");
+                  if (file) currentTarget.reportValidity();
+                }} />
+              <small id="resume-hint">PDF or Word (.docx), up to 5 MB.</small>
             </div>
-            <p id="sms-disclosure">{smsConsentText}</p>
-            <div className="contact-policy-links">
-              {legalLinks.map(({ href, label }) => <Link className="text-link" href={href} key={href}>{label}</Link>)}
+          ) : (
+            <div className="contact-field">
+              <label htmlFor="contact-message">Message <span>(optional)</span></label>
+              <textarea id="contact-message" name="message" rows={4} maxLength={2000}
+                value={message} onChange={(event) => setMessage(event.target.value)} />
             </div>
-          </div>
-          {state.status === "error" && <p className="contact-error" role="alert">{state.message}</p>}
-          <button type="submit" className="button button--dark">{pending ? "Sending..." : "Submit"}</button>
+          )}
+          {application ? (
+            <small>Sent to the shop by email. <Link className="text-link" href={privacyLink.href}>{privacyLink.label}</Link></small>
+          ) : (
+            <div className="sms-consent">
+              <div className="sms-option">
+                <input id="sms-opt-in" name="smsOptIn" type="checkbox" value="yes" checked={smsOptIn}
+                  onChange={(event) => setSmsOptIn(event.target.checked)} aria-describedby="sms-disclosure" />
+                <label htmlFor="sms-opt-in">Would you like SMS alerts? <span>(optional)</span></label>
+              </div>
+              <p id="sms-disclosure">{smsConsentText}</p>
+              <div className="contact-policy-links">
+                {legalLinks.map(({ href, label }) => <Link className="text-link" href={href} key={href}>{label}</Link>)}
+              </div>
+            </div>
+          )}
+          {state.status === "error" && <p ref={revealFeedback} className="contact-error" role="alert">{state.message}</p>}
+          <button type="submit" className="button button--dark">{pending ? "Sending..." : application ? "Submit application" : "Submit"}</button>
         </fieldset>
       )}
       <div role="status">
-        {state.status === "success" && <p>Thank you. Your message was sent.</p>}
+        {state.status === "success" && <p ref={revealFeedback}>Thank you. Your {application ? "application" : "message"} was sent.</p>}
       </div>
     </form>
   );

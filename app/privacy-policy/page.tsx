@@ -26,6 +26,7 @@ export default function PrivacyPolicyPage() {
             <section>
               <h2>Information we collect and use</h2>
               <p>When you use our contact form, we collect your name, email address, and any phone number or message you provide. We use this information to respond to your inquiry and help with your appointments.</p>
+              <p>When you apply for a job, our messaging provider emails your name, email address, and any phone number you provide to the shop owner, with your resume attached. We use this information to review your application and contact you about the position.</p>
             </section>
             <section>
               <h2>Contact form delivery</h2>

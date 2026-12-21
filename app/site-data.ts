@@ -28,6 +28,7 @@ export const shop = {
 export const shopPhoneNumbers = Object.values(shop.phones);
 export const shopPhoneText = shopPhoneNumbers.map(({ purpose, number }) => `For ${purpose}:\n\t${number}`).join("\n\n");
 
+export const careersLink = { label: "Careers", href: "/careers" };
 export const contactLink = { label: "Contact", href: "/contact" };
 export const locationLink = { label: "Location", href: "/location" };
 export const stylistsLink = { label: "Our Stylists", href: "/stylists" };
@@ -40,6 +41,7 @@ export const siteLinks = [
   stylistsLink,
   locationLink,
   { label: "Blog", href: "/blog" },
+  careersLink,
   contactLink,
 ];
 
