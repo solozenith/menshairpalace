@@ -1,6 +1,6 @@
 import { fileTypeFromBuffer } from "file-type";
 import { getJob, jobPath } from "../../careers/jobs";
-import { maxResumeBytes, resumeFileError, resumeSizeError, resumeTypeError } from "../../careers/resume";
+import { maxResumeBytes, resumeFileError, resumeFormat, resumeSizeError, resumeTypeError } from "../../careers/resume";
 import { careersLink, contactLink, shop, shopPhoneText } from "../../site-data";
 import { smsConsentText } from "../../sms";
 
@@ -117,15 +117,13 @@ export async function POST(request: Request) {
   if (job) {
     const resumes = formData.getAll("resume");
     const file = resumes[0];
-    if (resumes.length !== 1 || !(file instanceof File)) return fail("Attach one PDF or DOCX resume.");
+    if (resumes.length !== 1 || !(file instanceof File)) return fail("Attach one resume file.");
     const error = resumeFileError(file);
     if (error) return fail(error, file.size > maxResumeBytes ? 413 : 400);
 
     const content = Buffer.from(await file.arrayBuffer());
     const type = await fileTypeFromBuffer(content, { maxBufferSize: maxResumeBytes }).catch(() => undefined);
-    if (!type || !["pdf", "docx"].includes(type.ext) || !file.name.toLowerCase().endsWith(`.${type.ext}`)) {
-      return fail(resumeTypeError);
-    }
+    if (!type || !resumeFormat(file.name)?.includes(type.mime)) return fail(resumeTypeError);
     attachments = [{ filename: `Resume.${type.ext}`, type: type.mime, content: content.toString("base64") }];
   }
 

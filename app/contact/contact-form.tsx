@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { resumeFileError, resumeSizeError } from "../careers/resume";
+import { resumeAccept, resumeFileError, resumeSizeError } from "../careers/resume";
 import { legalLinks, privacyLink, shop, shopPhoneText } from "../site-data";
 import { smsConsentText } from "../sms";
 
@@ -102,13 +102,13 @@ export function ContactForm({ submission, jobSlug }: ContactFormProps) {
             <div className="contact-field">
               <label htmlFor="resume-file">Attach resume</label>
               <input id="resume-file" type="file" name="resume" required aria-describedby="resume-hint"
-                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                accept={resumeAccept}
                 onChange={({ currentTarget }) => {
                   const file = currentTarget.files?.[0];
                   currentTarget.setCustomValidity(file ? resumeFileError(file) : "");
                   if (file) currentTarget.reportValidity();
                 }} />
-              <small id="resume-hint">PDF or Word (.docx), up to 5 MB.</small>
+              <small id="resume-hint">One file up to 5 MB: PDF, DOCX, JPG, PNG, WebP, GIF, HEIC/HEIF, AVIF, or TIFF.</small>
             </div>
           ) : (
             <div className="contact-field">
